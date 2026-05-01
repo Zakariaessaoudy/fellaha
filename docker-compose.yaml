@@ -1,3 +1,43 @@
+# services:
+#   postgres:
+#     image: postgres:15-alpine
+#     container_name: postgres-fellah
+#     environment:
+#       POSTGRES_DB: ${POSTGRES_DB:-fellah-db}
+#       POSTGRES_USER: ${POSTGRES_USER:-fellah-user}
+#       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-alpesc2223}
+#     ports:
+#       - "5433:5432"
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fellah-user} -d ${POSTGRES_DB:-fellah-db}"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 10
+
+#   backend:
+#     build: ./backend
+#     container_name: fellah-backend
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#     environment:
+#       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-fellah-db}
+#       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-fellah-user}
+#       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-alpesc2223}
+#     ports:
+#       - "8081:8080"
+
+# volumes:
+#   postgres_data:
+
+
+
+
+
+
+
 services:
   postgres:
     image: postgres:15-alpine
@@ -15,9 +55,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - fellah_network
 
   backend:
-    build: ./backend
+    build: 
+      context: ./backend      # Chemin vers le dossier contenant le Dockerfile
+      dockerfile: Dockerfile   # Nom du Dockerfile
     container_name: fellah-backend
     depends_on:
       postgres:
@@ -28,6 +72,72 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-alpesc2223}
     ports:
       - "8081:8080"
+    networks:
+      - fellah_network
+    restart: unless-stopped
 
 volumes:
   postgres_data:
+
+networks:
+  fellah_network:
+    driver: bridge
+
+
+
+
+
+
+
+
+
+
+
+# version: '3.8'
+
+# services:
+#   postgres:
+#     image: postgres:15-alpine
+#     container_name: fellah_postgres
+#     environment:
+#       POSTGRES_DB: fellah-db
+#       POSTGRES_USER: fellah-user
+#       POSTGRES_PASSWORD: alpesc2223
+#     ports:
+#       - "5432:5432"
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data
+#     networks:
+#       - fellah_network
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U fellah-user -d fellah-db"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 5
+
+#   app:
+#     build: .
+#     container_name: fellah_app
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#     environment:
+#       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fellah-db
+#       SPRING_DATASOURCE_USERNAME: fellah-user
+#       SPRING_DATASOURCE_PASSWORD: alpesc2223
+#       JWT_SECRET: ${JWT_SECRET:-fallbackSecretKeyDoitFaireAuMoins256BitsDeLongueur12345678901234567890}
+#       JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+#       JAVA_OPTS: "-Xmx512m -Xms256m"
+#     ports:
+#       - "8080:8080"
+#     networks:
+#       - fellah_network
+#     restart: unless-stopped
+
+# volumes:
+#   postgres_data:
+#     driver: local
+
+# networks:
+#   fellah_network:
+#     driver: bridge
