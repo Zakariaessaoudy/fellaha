@@ -1,4 +1,6 @@
-package com.fellah.backend.DTOs;
+// CategorieResponseDTO.java
+package com.fellah.backend.dto.response;
+
 
 import lombok.Builder;
 import lombok.Getter;

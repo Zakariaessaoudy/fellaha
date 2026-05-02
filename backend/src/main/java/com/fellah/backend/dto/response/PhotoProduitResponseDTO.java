@@ -1,4 +1,6 @@
-package com.fellah.backend.DTOs;
+// PhotoProduitResponseDTO.java
+package com.fellah.backend.dto.response;
+
 
 import lombok.Builder;
 import lombok.Getter;
@@ -8,6 +10,7 @@ import lombok.Setter;
 public class PhotoProduitResponseDTO {
     private Long id;
     private String url;
-    private String publicId;   // pour suppression Cloudinary
+    private String publicId;
+    private Integer ordre;
     private boolean principale;
 }
