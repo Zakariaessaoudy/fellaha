@@ -57,7 +57,16 @@ services:
       retries: 10
     networks:
       - fellah_network
-
+  flutter_app:
+    build: ./mobile
+    container_name: flutter_mobile_dev
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/home/flutteruser/app
+    # Le volume permet de voir tes changements de code en temps réel (Hot Reload)
+    environment:
+      - CHROME_EXECUTABLE=/usr/bin/google-chrome
   backend:
     build: 
       context: ./backend      # Chemin vers le dossier contenant le Dockerfile
