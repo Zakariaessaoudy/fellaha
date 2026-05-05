@@ -162,6 +162,12 @@ public Page<ProduitResponseDTO> listerParFellah(Long fellahId, Pageable pageable
             .map(this::toDTO);
 }
 
+
+public Produit findEntityById(Long id) {
+    return produitRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Produit introuvable : " + id));
+}
+
 // ─────────── Par statut ───────────
 @Transactional(readOnly = true)
 public Page<ProduitResponseDTO> listerParStatut(String statut, Pageable pageable) {
