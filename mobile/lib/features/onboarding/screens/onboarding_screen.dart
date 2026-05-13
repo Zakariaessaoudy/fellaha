@@ -1,15 +1,16 @@
-// lib/features/onboarding/screens/onboarding_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../client/screens/product_detail_screen.dart';
+import '../../farmer/screens/Product.dart';
 import '../models/onboarding_model.dart';
 import '../widgets/onboarding_page.dart';
 import '../widgets/onboarding_dots.dart';
 import '../../../core/storage/local_storage.dart';
-
+import '../../client/screens/profil_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -21,7 +22,7 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
   int _currentPage = 0;
-
+  late final Produit product;
   // Couleurs extraites des HTML
   static const Color _btnColor     = Color(0xFF1B5E20);
   static const Color _btnTextColor = Color(0xFFFFFFFF);
@@ -47,7 +48,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _finish() async {
     await LocalStorage.setOnboardingSeen();
-    if (mounted) context.go('/profile-choice');
+
+    if (!mounted) return;
+
+    context.go('/explore');
   }
 
   // ── Build ──────────────────────────────────────────────────
