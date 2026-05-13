@@ -2,6 +2,7 @@ package com.fellah.backend.dto.response;
 
 import com.fellah.backend.model.enums.Role;
 
+
 public record AuthResponse(
     String token,
     Long userId,

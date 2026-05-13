@@ -37,10 +37,11 @@ public class SecurityConfig {
                 .requestMatchers("/v3/api-docs/**").permitAll()
                 
                 // Endpoints par rôle
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .requestMatchers("/api/fellah/**").hasAnyRole("FELLAH", "ADMIN")
-                .requestMatchers("/api/client/**").hasAnyRole("CLIENT", "ADMIN")
-                .requestMatchers("/api/produits/**").hasAnyRole("FELLAH", "CLIENT", "ADMIN")
+                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/fellah/**").hasAnyRole("FELLAH", "ADMIN")
+                .requestMatchers("/api/v1/client/**").hasAnyRole("CLIENT", "ADMIN")
+                .requestMatchers("/api/v1/produits/**").hasAnyRole("FELLAH", "CLIENT", "ADMIN")
+                .requestMatchers("/api/v1/commandes/**").hasAnyRole("CLIENT", "FELLAH", "ADMIN")
                 
                 .anyRequest().authenticated()
             )
