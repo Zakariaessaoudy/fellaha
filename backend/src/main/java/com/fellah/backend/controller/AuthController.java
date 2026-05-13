@@ -1,10 +1,13 @@
 package com.fellah.backend.controller;
 
 import com.fellah.backend.dto.request.LoginRequest;
+// import com.fellah.backend.dto.request.RegisterInitiateRequest;
 import com.fellah.backend.dto.request.RegisterRequest;
+// import com.fellah.backend.dto.request.RegisterVerifyRequest;
 import com.fellah.backend.dto.response.AuthResponse;
 import com.fellah.backend.model.Utilisateur;
 import com.fellah.backend.security.JwtService;
+// import com.fellah.backend.service.OtpService;
 import com.fellah.backend.service.UtilisateurService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,8 @@ public class AuthController {
     
     private final UtilisateurService utilisateurService;
     private final JwtService jwtService;
+
+    // private final OtpService otpService;
     
     /**
      * Endpoint de connexion
@@ -57,10 +62,54 @@ public class AuthController {
                 .body(new AuthResponse(null, null, null, null, null, null, e.getMessage()));
         }
     }
+
+
     
     /**
      * Endpoint d'inscription
      */
+
+
+    /**
+     * Étape 1 : Initier l'inscription → envoie l'OTP
+     */
+    // @PostMapping("/register/initiate")
+    // public ResponseEntity<?> initiateRegister(@Valid @RequestBody RegisterInitiateRequest request) {
+    //     try {
+    //         utilisateurService.initiateRegistration(request);
+    //         otpService.generateAndSend(request.telephone());
+    //         return ResponseEntity.ok(Map.of(
+    //             "message", "Code OTP envoyé au " + request.telephone()
+    //         ));
+    //     } catch (RuntimeException e) {
+    //         return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+    //     }
+    // }
+
+    // /**
+    //  * Étape 2 : Vérifier l'OTP → crée le compte
+    //  */
+    // @PostMapping("/register/verify")
+    // public ResponseEntity<AuthResponse> verifyAndRegister(@Valid @RequestBody RegisterVerifyRequest request) {
+    //     try {
+    //         if (!otpService.verify(request.telephone(), request.otpCode()))
+    //             return ResponseEntity.badRequest()
+    //                 .body(new AuthResponse(null, null, null, null, null, null, "OTP invalide ou expiré"));
+
+    //         Utilisateur utilisateur = utilisateurService.completeRegistration(request.telephone());
+    //         String token = jwtService.generateToken(utilisateur);
+
+    //         return ResponseEntity.status(HttpStatus.CREATED).body(new AuthResponse(
+    //             token, utilisateur.getId(), utilisateur.getEmail(),
+    //             utilisateur.getNom(), utilisateur.getRole()
+    //         ));
+    //     } catch (RuntimeException e) {
+    //         return ResponseEntity.badRequest()
+    //             .body(new AuthResponse(null, null, null, null, null, null, e.getMessage()));
+    //     }
+    // }
+
+
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         log.info("Requête d'inscription pour : {}", request.email());
@@ -202,7 +251,6 @@ public class AuthController {
      */
     @PostMapping("/logout")
     public ResponseEntity<?> logout() {
-        // Ici, vous pourriez ajouter une liste noire de tokens si nécessaire
         // Pour l'instant, la déconnexion est gérée côté client
         return ResponseEntity.ok(Map.of("message", "Déconnexion réussie"));
     }
