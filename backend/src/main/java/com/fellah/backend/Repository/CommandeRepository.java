@@ -1,5 +1,5 @@
 // CommandeRepository.java
-package com.fellah.backend.Repository;
+package com.fellah.backend.repository;
 
 import com.fellah.backend.model.Commande;
 import com.fellah.backend.model.enums.StatutCommande;

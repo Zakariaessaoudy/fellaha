@@ -1,7 +1,7 @@
 package com.fellah.backend.service;
 
-import com.fellah.backend.Repository.LignePanierRepository;
-import com.fellah.backend.Repository.PanierRepository;
+import com.fellah.backend.repository.LignePanierRepository;
+import com.fellah.backend.repository.PanierRepository;
 import com.fellah.backend.dto.request.LignePanierRequestDTO;
 import com.fellah.backend.dto.response.LignePanierResponseDTO;
 import com.fellah.backend.dto.response.PanierResponseDTO;

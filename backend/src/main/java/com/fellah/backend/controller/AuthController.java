@@ -1,13 +1,13 @@
 package com.fellah.backend.controller;
 
 import com.fellah.backend.dto.request.LoginRequest;
-// import com.fellah.backend.dto.request.RegisterInitiateRequest;
+import com.fellah.backend.dto.request.RegisterInitiateRequest;
 import com.fellah.backend.dto.request.RegisterRequest;
-// import com.fellah.backend.dto.request.RegisterVerifyRequest;
+import com.fellah.backend.dto.request.RegisterVerifyRequest;
 import com.fellah.backend.dto.response.AuthResponse;
 import com.fellah.backend.model.Utilisateur;
 import com.fellah.backend.security.JwtService;
-// import com.fellah.backend.service.OtpService;
+import com.fellah.backend.service.OtpService;
 import com.fellah.backend.service.UtilisateurService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -70,9 +70,9 @@ public class AuthController {
      */
 
 
-    /**
-     * Étape 1 : Initier l'inscription → envoie l'OTP
-     */
+    // /**
+    //  * Étape 1 : Initier l'inscription → envoie l'OTP
+    //  */
     // @PostMapping("/register/initiate")
     // public ResponseEntity<?> initiateRegister(@Valid @RequestBody RegisterInitiateRequest request) {
     //     try {

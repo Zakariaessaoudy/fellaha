@@ -35,7 +35,7 @@ services:
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
     ports:
-      - "8081:8080"
+      - "8080:8080"
     networks:
       - fellah_network
     restart: unless-stopped

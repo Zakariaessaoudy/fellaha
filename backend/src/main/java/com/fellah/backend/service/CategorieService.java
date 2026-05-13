@@ -2,7 +2,7 @@ package com.fellah.backend.service;
 
 import com.fellah.backend.dto.request.CategorieRequestDTO;    // ✅
 import com.fellah.backend.dto.response.CategorieResponseDTO; 
-import com.fellah.backend.Repository.CategorieRepository;
+import com.fellah.backend.repository.CategorieRepository;
 import com.fellah.backend.exception.ResourceNotFoundException;
 import com.fellah.backend.model.Categorie;
 import lombok.RequiredArgsConstructor;

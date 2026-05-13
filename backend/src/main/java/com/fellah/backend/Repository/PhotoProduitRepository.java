@@ -1,4 +1,4 @@
-package com.fellah.backend.Repository;
+package com.fellah.backend.repository;
 
 import java.util.List;
 

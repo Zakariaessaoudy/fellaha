@@ -1,5 +1,5 @@
 // PanierRepository.java
-package com.fellah.backend.Repository;
+package com.fellah.backend.repository;
 
 import com.fellah.backend.model.Panier;
 import org.springframework.data.jpa.repository.JpaRepository;

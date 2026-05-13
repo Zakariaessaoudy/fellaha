@@ -1,5 +1,4 @@
-// LignePanierRepository.java
-package com.fellah.backend.Repository;
+package com.fellah.backend.repository;
 
 import com.fellah.backend.model.LignePanier;
 import org.springframework.data.jpa.repository.JpaRepository;
