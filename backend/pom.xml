@@ -50,21 +50,18 @@
 			<artifactId>spring-boot-starter-validation</artifactId>
 		</dependency>
 
-<<<<<<< HEAD
 	<dependency>
 		<groupId>com.twilio.sdk</groupId>
 		<artifactId>twilio</artifactId>
 		<version>10.1.0</version>
 	</dependency>
 
-=======
 		<!-- Lombok -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<optional>true</optional>
 		</dependency>
->>>>>>> ead4e81a9ac8443110cf0b979fda90f649daf23a
 
 		<!-- JWT -->
 		<dependency>
