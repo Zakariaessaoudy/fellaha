@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/models/order_status.dart';
 import 'package:mobile/core/theme/app_theme2.dart';
 import '../../../../shared/widgets/bottom_nav_bar.dart';
 import '../../../../shared/widgets/top_app_bar.dart';
-import '../../../../features/farmer/widgets/order_card.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final dynamic order;
@@ -19,7 +19,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _currentStatus = widget.order['status'] as OrderStatus;
+    _currentStatus = OrderStatusHelpers.fromApi(widget.order['status'] as String);
   }
 
   Future<void> _updateStatus(OrderStatus newStatus) async {

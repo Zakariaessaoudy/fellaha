@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/models/model.dart';
-//import '../../../core/services/farmer_service.dart';
+import '../../../core/services/api_service.dart';
 import '../../../core/router/app_router.dart';
 import 'package:mobile/core/theme/app_theme2.dart';
 import '../../../../shared/widgets/bottom_nav_bar.dart';
@@ -34,13 +34,9 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
   Future<void> _loadProducts() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      // final products = await FarmerService.getMyProducts();
-      // setState(() { _products = products; _applyFilter(); _isLoading = false; });
-
-      // Mock
-      await Future.delayed(const Duration(milliseconds: 500));
+      final products = await ApiService.instance.fetchMyProducts();
       setState(() {
-        _products = _mockProducts();
+        _products = products;
         _applyFilter();
         _isLoading = false;
       });

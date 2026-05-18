@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/models/model.dart';
+import 'package:mobile/core/models/order_status.dart';
+import 'package:mobile/core/services/api_service.dart';
 import 'package:mobile/core/theme/app_theme2.dart';
 import 'package:mobile/core/router/app_router.dart';
 import '../../../../shared/widgets/bottom_nav_bar.dart';
@@ -17,56 +20,46 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
 
   final _statusFilters = ['Tous', 'En attente', 'Acceptée', 'Livrée', 'Annulée'];
 
-  // Mock data - même structure que le dashboard
-  final List<Map<String, dynamic>> _orders = [
-    {
-      'id': 'CMD-20260414-0012',
-      'client': 'Fatima Zahra E.',
-      'articles': 3,
-      'total': 85.00,
-      'status': OrderStatus.enAttente,
-    },
-    {
-      'id': 'CMD-20260414-0008',
-      'client': 'Omar Benjelloun',
-      'articles': 5,
-      'total': 240.00,
-      'status': OrderStatus.acceptee,
-    },
-    {
-      'id': 'CMD-20260413-0941',
-      'client': 'Driss Ait Ahmed',
-      'articles': 2,
-      'total': 45.50,
-      'status': OrderStatus.acceptee,
-    },
-    {
-      'id': 'CMD-20260412-0889',
-      'client': 'Khadija Amrani',
-      'articles': 1,
-      'total': 60.00,
-      'status': OrderStatus.livree,
-    },
-    {
-      'id': 'CMD-20260411-0712',
-      'client': 'Youssef El Fassi',
-      'articles': 2,
-      'total': 32.00,
-      'status': OrderStatus.annulee,
-    },
-  ];
+  List<OrderModel> _orders = [];
+  bool _isLoading = true;
+  String? _error;
 
-  List<Map<String, dynamic>> get _filtered {
+  @override
+  void initState() {
+    super.initState();
+    _loadOrders();
+  }
+
+  Future<void> _loadOrders() async {
+    setState(() { _isLoading = true; _error = null; });
+    try {
+      _orders = await ApiService.instance.fetchOrders();
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      setState(() { _isLoading = false; });
+    }
+  }
+
+  List<OrderModel> get _filtered {
     if (_selectedStatus == 'Tous') return _orders;
-    return _orders.where((o) {
-      switch (_selectedStatus) {
-        case 'En attente': return o['status'] == OrderStatus.enAttente;
-        case 'Acceptée':   return o['status'] == OrderStatus.acceptee;
-        case 'Livrée':     return o['status'] == OrderStatus.livree;
-        case 'Annulée':    return o['status'] == OrderStatus.annulee;
-        default:           return true;
-      }
-    }).toList();
+    final filter = _orderStatusForLabel(_selectedStatus);
+    return _orders.where((o) => o.statusEnum == filter).toList();
+  }
+
+  OrderStatus _orderStatusForLabel(String label) {
+    switch (label) {
+      case 'En attente':
+        return OrderStatus.enAttente;
+      case 'Acceptée':
+        return OrderStatus.acceptee;
+      case 'Livrée':
+        return OrderStatus.livree;
+      case 'Annulée':
+        return OrderStatus.annulee;
+      default:
+        return OrderStatus.enAttente;
+    }
   }
 
   Color _filterColor(String filter) {
@@ -79,6 +72,25 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
     }
   }
 
+  Widget _buildError() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline, color: AppColors.error, size: 48),
+          const SizedBox(height: 12),
+          Text(_error ?? 'Erreur de chargement',
+              style: const TextStyle(color: AppColors.onSurfaceVariant)),
+          const SizedBox(height: 16),
+          TextButton(
+            onPressed: _loadOrders,
+            child: const Text('Réessayer', style: TextStyle(color: AppColors.primary)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -87,9 +99,13 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
         children: [
           const FellahTopAppBar(),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                : _error != null
+                    ? _buildError()
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                 // ── Header
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
@@ -207,14 +223,14 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                                 onTap: () => Navigator.pushNamed(
                                   context,
                                   AppRouter.orderDetail,
-                                  arguments: order,
+                                  arguments: order.toJson(),
                                 ),
                                 child: OrderCard(
-                                  orderId: order['id'],
-                                  clientName: order['client'],
-                                  articleCount: order['articles'],
-                                  totalAmount: order['total'],
-                                  status: order['status'],
+                                  orderId: order.id,
+                                  clientName: order.clientName,
+                                  articleCount: order.articleCount,
+                                  totalAmount: order.total,
+                                  status: order.statusEnum,
                                 ),
                               ),
                             );

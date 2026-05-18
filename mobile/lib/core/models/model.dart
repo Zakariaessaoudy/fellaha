@@ -1,3 +1,5 @@
+import 'order_status.dart';
+
 // ─── DashboardStats ───────────────────────────────────────────────────────────
 class DashboardStats {
   final int todayOrders;
@@ -47,9 +49,20 @@ class OrderModel {
         clientName: j['client_name'] ?? '',
         articleCount: j['article_count'] ?? 0,
         total: (j['total'] ?? 0).toDouble(),
-        status: j['status'] ?? 'pending',
+        status: j['status'] ?? OrderStatus.enAttente.apiValue,
         createdAt: DateTime.tryParse(j['created_at'] ?? '') ?? DateTime.now(),
       );
+
+  OrderStatus get statusEnum => OrderStatusHelpers.fromApi(status);
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'client_name': clientName,
+        'article_count': articleCount,
+        'total': total,
+        'status': status,
+        'created_at': createdAt.toIso8601String(),
+      };
 
   static List<OrderModel> mockList() => [
         OrderModel(
@@ -57,7 +70,7 @@ class OrderModel {
           clientName: 'Fatima Zahra E.',
           articleCount: 3,
           total: 85.00,
-          status: 'pending',
+          status: OrderStatus.enAttente.apiValue,
           createdAt: DateTime.now(),
         ),
         OrderModel(
@@ -65,7 +78,7 @@ class OrderModel {
           clientName: 'Omar Benjelloun',
           articleCount: 5,
           total: 240.00,
-          status: 'accepted',
+          status: OrderStatus.acceptee.apiValue,
           createdAt: DateTime.now(),
         ),
         OrderModel(
@@ -73,7 +86,7 @@ class OrderModel {
           clientName: 'Driss Ait Ahmed',
           articleCount: 2,
           total: 45.50,
-          status: 'accepted',
+          status: OrderStatus.acceptee.apiValue,
           createdAt: DateTime.now().subtract(const Duration(days: 1)),
         ),
       ];

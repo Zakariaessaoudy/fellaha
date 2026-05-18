@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/models/model.dart';
+import 'package:mobile/core/services/api_service.dart';
 import 'package:mobile/core/theme/app_theme2.dart';
 import '../../../../shared/widgets/bottom_nav_bar.dart';
 import '../../../../shared/widgets/top_app_bar.dart';
@@ -16,31 +18,34 @@ class FarmerDashboardScreen extends StatefulWidget {
  
 class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
   NavTab _activeTab = NavTab.tableau;
- 
-  final List<Map<String, dynamic>> _orders = [
-    {
-      'id': 'CMD-20260414-0012',
-      'client': 'Fatima Zahra E.',
-      'articles': 3,
-      'total': 85.00,
-      'status': OrderStatus.enAttente,
-    },
-    {
-      'id': 'CMD-20260414-0008',
-      'client': 'Omar Benjelloun',
-      'articles': 5,
-      'total': 240.00,
-      'status': OrderStatus.acceptee,
-    },
-    {
-      'id': 'CMD-20260413-0941',
-      'client': 'Driss Ait Ahmed',
-      'articles': 2,
-      'total': 45.50,
-      'status': OrderStatus.acceptee,
-    },
-  ];
- 
+
+  DashboardStats? _stats;
+  List<OrderModel> _orders = [];
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDashboardData();
+  }
+
+  Future<void> _loadDashboardData() async {
+    setState(() { _isLoading = true; _error = null; });
+    try {
+      final stats = await ApiService.instance.fetchDashboardStats();
+      final orders = await ApiService.instance.fetchOrders();
+      setState(() {
+        _stats = stats;
+        _orders = orders;
+      });
+    } catch (e) {
+      setState(() => _error = e.toString());
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,35 +54,39 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
         children: [
           const FellahTopAppBar(),
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildHeroBanner(),
-                  _buildQuickStats(),
-                  const SizedBox(height: 32),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: _buildQuickActions(),
-                  ),
-                  const SizedBox(height: 32),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: _buildRecentOrders(),
-                  ),
-                  const SizedBox(height: 32),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: HarvestInsightCard(
-                      tag: 'Conseil récolte',
-                      title: 'Optimisez vos ventes\nde tomates cerises.',
-                      description: 'La demande est en hausse de 15% à Agadir cette semaine.',
-                    ),
-                  ),
-                  const SizedBox(height: 120),
-                ],
-              ),
-            ),
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                : _error != null
+                    ? _buildError()
+                    : SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildHeroBanner(),
+                            _buildQuickStats(),
+                            const SizedBox(height: 32),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                              child: _buildQuickActions(),
+                            ),
+                            const SizedBox(height: 32),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                              child: _buildRecentOrders(),
+                            ),
+                            const SizedBox(height: 32),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                              child: HarvestInsightCard(
+                                tag: 'Conseil récolte',
+                                title: 'Optimisez vos ventes\nde tomates cerises.',
+                                description: 'La demande est en hausse de 15% à Agadir cette semaine.',
+                              ),
+                            ),
+                            const SizedBox(height: 120),
+                          ],
+                        ),
+                      ),
           ),
         ],
       ),
@@ -146,12 +155,12 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 24),
           children: [
-            StatCard(value: '5', label: "Commandes\naujourd'hui"),
+            StatCard(value: '${_stats?.todayOrders ?? 0}', label: "Commandes\naujourd'hui"),
             const SizedBox(width: 12),
-            StatCard(value: '23', label: 'Produits\nactifs'),
+            StatCard(value: '${_stats?.activeProducts ?? 0}', label: 'Produits\nactifs'),
             const SizedBox(width: 12),
             StatCard(
-              value: '4.8',
+              value: _stats != null ? _stats!.averageRating.toStringAsFixed(1) : '0.0',
               label: 'Note\nmoyenne',
               valueTrailing: const Icon(
                 Icons.star_rounded,
@@ -262,6 +271,31 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
       ],
     );
   }
+
+  Widget _buildError() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, color: AppColors.error, size: 52),
+            const SizedBox(height: 12),
+            Text(
+              _error ?? 'Impossible de récupérer les données. Vérifiez la connexion.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.onSurfaceVariant),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: _loadDashboardData,
+              child: const Text('Réessayer', style: TextStyle(color: AppColors.primary)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
  
   Widget _buildRecentOrders() {
     return Column(
@@ -311,14 +345,14 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
                 onTap: () => Navigator.pushNamed(
                   context,
                   AppRouter.orderDetail,
-                  arguments: order,
+                  arguments: order.toJson(),
                 ),
                 child: OrderCard(
-                  orderId: order['id'],
-                  clientName: order['client'],
-                  articleCount: order['articles'],
-                  totalAmount: order['total'],
-                  status: order['status'],
+                  orderId: order.id,
+                  clientName: order.clientName,
+                  articleCount: order.articleCount,
+                  totalAmount: order.total,
+                  status: order.statusEnum,
                 ),
               ),
             );

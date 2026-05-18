@@ -36,6 +36,7 @@ dependencies:
   http: ^1.2.0 
   cupertino_icons: ^1.0.8
   image_picker: ^1.2.2
+  provider: ^6.0.5
 
 dev_dependencies:
   flutter_test:

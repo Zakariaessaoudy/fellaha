@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/theme/app_theme2.dart';
+import '../../core/providers/sample_provider.dart';
 
 enum NavTab { marche, panier, tableau, profil }
 
@@ -49,6 +52,7 @@ class FellahBottomNavBar extends StatelessWidget {
                 label: 'Panier',
                 isActive: activeTab == NavTab.panier,
                 onTap: () => onTabSelected(NavTab.panier),
+                badgeCount: context.watch<SampleProvider>().cartCount,
               ),
               _NavItem(
                 icon: Icons.dashboard_outlined,
@@ -78,6 +82,7 @@ class _NavItem extends StatelessWidget {
   final String label;
   final bool isActive;
   final VoidCallback onTap;
+  final int badgeCount;
 
   const _NavItem({
     required this.icon,
@@ -85,10 +90,42 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.isActive,
     required this.onTap,
+    this.badgeCount = 0,
   });
 
   @override
   Widget build(BuildContext context) {
+    Widget buildIcon(IconData i, Color color) {
+      if (badgeCount > 0) {
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Icon(i, color: color, size: 22),
+            Positioned(
+              right: -6,
+              top: -6,
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                ),
+                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                child: Center(
+                  child: Text(
+                    badgeCount > 99 ? '99+' : badgeCount.toString(),
+                    style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+
+      return Icon(i, color: color, size: 22);
+    }
+
     if (isActive) {
       return GestureDetector(
         onTap: onTap,
@@ -102,7 +139,7 @@ class _NavItem extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(iconFilled, color: Colors.white, size: 22),
+              buildIcon(iconFilled, Colors.white),
               const SizedBox(height: 4),
               Text(
                 label.toUpperCase(),
@@ -127,7 +164,7 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: AppColors.onSurface.withOpacity(0.5), size: 22),
+            buildIcon(icon, AppColors.onSurface.withOpacity(0.5)),
             const SizedBox(height: 4),
             Text(
               label.toUpperCase(),

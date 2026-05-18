@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_theme2.dart';
-
-
-enum OrderStatus { enAttente, acceptee, livree, annulee }
+import 'package:mobile/core/models/order_status.dart';
 
 class OrderCard extends StatelessWidget {
   final String orderId;
