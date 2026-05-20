@@ -1,9 +1,12 @@
+import { LogOut } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useLogout } from '../../hooks/useAuth'
 import { adminRoutes } from '../../router/routeMeta'
 import { useAuthStore } from '../../store/authStore'
 
 export const Sidebar = () => {
   const user = useAuthStore((state) => state.user)
+  const logout = useLogout()
 
   return (
     <aside className="fixed left-0 top-0 flex h-screen w-[260px] flex-col bg-primary">
@@ -30,16 +33,31 @@ export const Sidebar = () => {
         })}
       </nav>
 
-      <div className="flex items-center gap-3 border-t border-white/10 p-4">
-        <img
-          src={user?.avatarUrl ?? 'https://i.pravatar.cc/80?img=12'}
-          alt={user?.fullName ?? 'Admin'}
-          className="h-11 w-11 rounded-full object-cover"
-        />
-        <div>
-          <p className="text-sm font-medium text-white">{user?.fullName ?? 'Admin FELLah'}</p>
-          <p className="text-xs text-white/60">{user?.jobTitle ?? 'Gestion du Terroir'}</p>
+      <div className="border-t border-white/10 p-4">
+        <div className="flex items-center gap-3">
+          <img
+            src={user?.avatarUrl ?? 'https://i.pravatar.cc/80?img=12'}
+            alt={user?.fullName ?? 'Admin'}
+            className="h-11 w-11 rounded-full object-cover"
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-white">
+              {user?.fullName ?? 'Admin FELLah'}
+            </p>
+            <p className="truncate text-xs text-white/60">
+              {user?.jobTitle ?? 'Gestion du Terroir'}
+            </p>
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={() => logout.mutate()}
+          disabled={logout.isPending}
+          className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/15 text-sm font-medium text-white transition hover:bg-white/10 disabled:opacity-60"
+        >
+          <LogOut className="h-4 w-4" />
+          {logout.isPending ? 'Deconnexion...' : 'Se deconnecter'}
+        </button>
       </div>
     </aside>
   )

@@ -5,6 +5,7 @@ import type {
   LoginApiResponse,
   LoginRequest,
   LoginResponse,
+  LogoutResponse,
   RefreshTokenRequest,
   RefreshTokenResponse,
 } from '../types'
@@ -31,4 +32,6 @@ export const authApi = {
       .post<RefreshTokenResponse>('/api/auth/refresh', payload)
       .then((response) => response.data),
   me: () => axiosInstance.get<AuthUser>('/api/auth/me').then((response) => response.data),
+  logout: () =>
+    axiosInstance.post<LogoutResponse>('/api/auth/logout').then((response) => response.data),
 }

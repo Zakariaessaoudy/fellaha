@@ -48,6 +48,10 @@ export interface RefreshTokenResponse {
   expiresIn: number
 }
 
+export interface LogoutResponse {
+  message: string
+}
+
 export interface PaginatedResponse<T> {
   page: number
   size: number

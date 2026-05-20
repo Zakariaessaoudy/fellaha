@@ -3,6 +3,7 @@ import { isAxiosError } from 'axios'
 import { useNavigate } from 'react-router-dom'
 import { authApi } from '../api/auth.api'
 import { useAuthStore } from '../store/authStore'
+import { queryClient } from '../utils/queryClient'
 import { toast } from './useToast'
 import type { LoginRequest } from '../types'
 
@@ -30,6 +31,27 @@ export const useLogin = () => {
       const message = getApiErrorMessage(error, 'Identifiants invalides.')
 
       toast.error('Connexion impossible', message)
+    },
+  })
+}
+
+export const useLogout = () => {
+  const navigate = useNavigate()
+  const logout = useAuthStore((state) => state.logout)
+
+  return useMutation({
+    mutationFn: authApi.logout,
+    onSuccess: () => {
+      logout()
+      queryClient.clear()
+      toast.success('Deconnexion reussie')
+      navigate('/login', { replace: true })
+    },
+    onError: () => {
+      logout()
+      queryClient.clear()
+      toast.success('Deconnexion reussie')
+      navigate('/login', { replace: true })
     },
   })
 }
