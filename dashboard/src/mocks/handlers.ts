@@ -714,14 +714,11 @@ export const handlers = [
     const orderMatches = orders
       .filter((order) => matchesSearch(`${order.id} ${order.client.name}`, query))
       .slice(0, 5)
-      .map<OrderItem>((order) => ({
+      .map((order) => ({
         id: order.id,
-        client: order.client,
-        farmer: order.farmer,
+        clientName: order.client.name,
         amount: order.amount,
-        currency: order.currency,
         status: order.status,
-        createdAt: order.createdAt,
       }))
 
     const response: SearchResults = {

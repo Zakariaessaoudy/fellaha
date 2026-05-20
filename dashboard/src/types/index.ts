@@ -21,6 +21,22 @@ export interface LoginResponse {
   user: AuthUser
 }
 
+export interface AdminLoginUserPreview {
+  id: number
+  fullName: string
+  email: string
+  role: 'ADMIN'
+  avatarUrl: string
+}
+
+export interface LoginApiResponse {
+  accessToken: string
+  refreshToken: string
+  tokenType: string
+  expiresIn: number
+  user: AdminLoginUserPreview
+}
+
 export interface RefreshTokenRequest {
   refreshToken: string
 }
@@ -196,11 +212,32 @@ export interface LogEntry {
 export interface SearchResults {
   query: string
   results: {
-    users: UserItem[]
-    products: ProductItem[]
-    orders: OrderItem[]
+    users: SearchUserHit[]
+    products: SearchProductHit[]
+    orders: SearchOrderHit[]
   }
   totalHits: number
+}
+
+export interface SearchUserHit {
+  id: number
+  fullName: string
+  email: string
+  role: string
+}
+
+export interface SearchProductHit {
+  id: number
+  name: string
+  category: string
+  status: string
+}
+
+export interface SearchOrderHit {
+  id: string
+  clientName: string
+  amount: number
+  status: string
 }
 
 export interface MessageResponse {
@@ -228,7 +265,7 @@ export interface ProductsQueryParams {
   page: number
   size: number
   search?: string
-  category?: string
+  category?: number | ''
   status?: ProductStatus | ''
 }
 

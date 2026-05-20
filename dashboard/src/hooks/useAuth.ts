@@ -6,6 +6,15 @@ import { useAuthStore } from '../store/authStore'
 import { toast } from './useToast'
 import type { LoginRequest } from '../types'
 
+const getApiErrorMessage = (error: unknown, fallback: string) => {
+  if (!isAxiosError(error)) {
+    return fallback
+  }
+
+  const payload = error.response?.data as { message?: string; error?: string } | undefined
+  return payload?.message ?? payload?.error ?? fallback
+}
+
 export const useLogin = () => {
   const navigate = useNavigate()
   const login = useAuthStore((state) => state.login)
@@ -18,9 +27,7 @@ export const useLogin = () => {
       navigate('/dashboard')
     },
     onError: (error) => {
-      const message = isAxiosError(error)
-        ? ((error.response?.data as { message?: string } | undefined)?.message ?? 'Identifiants invalides.')
-        : 'Une erreur est survenue.'
+      const message = getApiErrorMessage(error, 'Identifiants invalides.')
 
       toast.error('Connexion impossible', message)
     },

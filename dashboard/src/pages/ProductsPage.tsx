@@ -32,7 +32,7 @@ export const ProductsPage = () => {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<ProductStatus | ''>('')
-  const [category, setCategory] = useState('')
+  const [category, setCategory] = useState<number | ''>('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null)
   const [form, setForm] = useState(emptyForm)
@@ -74,12 +74,14 @@ export const ProductsPage = () => {
           <SearchInput placeholder="Rechercher un produit..." onDebouncedChange={setSearch} />
           <select
             value={category}
-            onChange={(event) => setCategory(event.target.value)}
+            onChange={(event) =>
+              setCategory(event.target.value ? Number(event.target.value) : '')
+            }
             className="h-11 rounded-xl border border-border bg-white px-4 text-sm text-ink outline-none"
           >
             <option value="">Toutes les categories</option>
             {categories?.items.map((item) => (
-              <option key={item.id} value={item.name}>
+              <option key={item.id} value={item.id}>
                 {item.name}
               </option>
             ))}

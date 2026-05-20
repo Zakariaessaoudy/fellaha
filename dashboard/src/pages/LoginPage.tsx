@@ -9,7 +9,8 @@ export const LoginPage = () => {
 
   const errorMessage =
     login.error && isAxiosError(login.error)
-      ? ((login.error.response?.data as { message?: string } | undefined)?.message ??
+      ? (((login.error.response?.data as { message?: string; error?: string } | undefined)?.message ??
+          (login.error.response?.data as { message?: string; error?: string } | undefined)?.error) ??
         'Connexion impossible.')
       : ''
 

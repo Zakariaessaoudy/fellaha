@@ -10,8 +10,10 @@ interface RetryableAxiosRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean
 }
 
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
+
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '',
+  baseURL: API_BASE_URL,
 })
 
 axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
@@ -45,7 +47,7 @@ axiosInstance.interceptors.response.use(
 
     try {
       const response = await axios.post<RefreshTokenResponse>(
-        `${import.meta.env.VITE_API_BASE_URL || ''}/api/auth/refresh`,
+        `${API_BASE_URL}/api/auth/refresh`,
         { refreshToken },
       )
 
