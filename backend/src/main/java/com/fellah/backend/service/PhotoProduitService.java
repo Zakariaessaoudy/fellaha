@@ -2,8 +2,8 @@ package com.fellah.backend.service;
 
 import com.fellah.backend.dto.response.PhotoProduitResponseDTO;
 
-import com.fellah.backend.Repository.PhotoProduitRepository;
-import com.fellah.backend.Repository.ProduitRepository;
+import com.fellah.backend.repository.PhotoProduitRepository;
+import com.fellah.backend.repository.ProduitRepository;
 import com.fellah.backend.exception.ResourceNotFoundException;
 import com.fellah.backend.model.PhotoProduit;
 import com.fellah.backend.model.Produit;

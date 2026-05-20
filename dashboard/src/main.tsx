@@ -4,7 +4,6 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import { ToastViewport } from './components/ui/ToastViewport'
-import { worker } from './mocks/browser'
 import { AppRouter } from './router/AppRouter'
 import { queryClient } from './utils/queryClient'
 
@@ -34,8 +33,4 @@ const renderApp = () => {
   )
 }
 
-if (import.meta.env.DEV) {
-  worker.start({ onUnhandledRequest: 'bypass' }).then(renderApp)
-} else {
-  renderApp()
-}
+renderApp()

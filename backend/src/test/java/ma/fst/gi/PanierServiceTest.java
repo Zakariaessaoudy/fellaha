@@ -1,7 +1,7 @@
 package ma.fst.gi;
 
-import com.fellah.backend.Repository.PhotoProduitRepository;
-import com.fellah.backend.Repository.ProduitRepository;
+import com.fellah.backend.repository.PhotoProduitRepository;
+import com.fellah.backend.repository.ProduitRepository;
 import com.fellah.backend.dto.request.ProduitRequestDTO;
 import com.fellah.backend.dto.response.ProduitResponseDTO;
 import com.fellah.backend.exception.ResourceNotFoundException;

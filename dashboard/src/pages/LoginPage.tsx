@@ -4,12 +4,13 @@ import { useLogin } from '../hooks/useAuth'
 
 export const LoginPage = () => {
   const login = useLogin()
-  const [email, setEmail] = useState('admin@fellah.com')
-  const [password, setPassword] = useState('Admin@123')
+  const [email, setEmail] = useState('admin1@fellaha.com')
+  const [password, setPassword] = useState('password123')
 
   const errorMessage =
     login.error && isAxiosError(login.error)
-      ? ((login.error.response?.data as { message?: string } | undefined)?.message ??
+      ? (((login.error.response?.data as { message?: string; error?: string } | undefined)?.message ??
+          (login.error.response?.data as { message?: string; error?: string } | undefined)?.error) ??
         'Connexion impossible.')
       : ''
 
@@ -19,6 +20,9 @@ export const LoginPage = () => {
         <h1 className="text-3xl font-bold text-primary">FELLah Admin</h1>
         <p className="mt-2 text-sm text-ink-muted">
           Connectez-vous a votre espace d'administration.
+        </p>
+        <p className="mt-1 text-xs text-ink-muted">
+          Comptes seedes backend: admin1@fellaha.com ou admin2@fellaha.com
         </p>
 
         <form

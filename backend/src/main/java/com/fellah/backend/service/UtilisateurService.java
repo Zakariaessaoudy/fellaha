@@ -1,8 +1,9 @@
 package com.fellah.backend.service;
 
+import com.fellah.backend.dto.request.RegisterInitiateRequest;
 import com.fellah.backend.model.Utilisateur;
 import com.fellah.backend.model.enums.Role;
-import com.fellah.backend.Repository.UtilisateurRepository;
+import com.fellah.backend.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -10,6 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Service
@@ -19,6 +22,37 @@ public class UtilisateurService {
     
     private final UtilisateurRepository utilisateurRepository;
     private final PasswordEncoder passwordEncoder;
+
+    private final Map<String, RegisterInitiateRequest> pendingRegistrations = new ConcurrentHashMap<>();
+
+    /**
+     * Étape 1 : Valider les données et mettre en attente
+     */
+    public void initiateRegistration(RegisterInitiateRequest request) {
+        if (utilisateurRepository.existsByEmail(request.email()))
+            throw new RuntimeException("Un compte existe déjà avec cet email");
+
+        if (utilisateurRepository.existsByTelephone(request.telephone()))
+            throw new RuntimeException("Un compte existe déjà avec ce téléphone");
+
+        if (request.role() == Role.ADMIN)
+            throw new RuntimeException("Création de compte administrateur non autorisée");
+
+        // Stocker temporairement en mémoire
+        pendingRegistrations.put(request.telephone(), request);
+    }
+
+    /**
+     * Étape 2 : Créer le compte après vérification OTP
+     */
+    public Utilisateur completeRegistration(String telephone) {
+        RegisterInitiateRequest req = pendingRegistrations.remove(telephone);
+        if (req == null)
+            throw new RuntimeException("Aucune inscription en attente pour ce numéro");
+
+        // Réutilise votre méthode register() existante
+        return register(req.email(), req.telephone(), req.nom(), req.password(), req.role());
+    }
     
     /**
      * Authentification d'un utilisateur

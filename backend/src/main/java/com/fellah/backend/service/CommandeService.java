@@ -1,8 +1,8 @@
 package com.fellah.backend.service;
 
-import com.fellah.backend.Repository.CommandeRepository;
-import com.fellah.backend.Repository.LignePanierRepository;
-import com.fellah.backend.Repository.PhotoProduitRepository;
+import com.fellah.backend.repository.CommandeRepository;
+import com.fellah.backend.repository.LignePanierRepository;
+import com.fellah.backend.repository.PhotoProduitRepository;
 import com.fellah.backend.dto.request.CommandeRequestDTO;
 import com.fellah.backend.dto.request.LigneCommandeRequestDTO;
 import com.fellah.backend.dto.response.CommandeResponseDTO;

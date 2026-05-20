@@ -2,8 +2,12 @@ package com.fellah.backend.config;
 
 import com.fellah.backend.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -13,12 +17,19 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
     
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Bean
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
     
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -28,15 +39,25 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Endpoints publics
                 .requestMatchers(
-                    "/api/auth/**", 
-                    "/auth/**",
-                    "/api/auth/register",
                     "/api/auth/login",
+                    "/api/auth/register",
+                    "/api/auth/register/initiate",
+                    "/api/auth/register/verify",
+                    "/api/auth/refresh",
                     "/api/auth/refresh-token"
                 ).permitAll()
                 .requestMatchers("/v3/api-docs/**").permitAll()
+                // .requestMatchers(
+                //     "/api/auth/**", 
+                //     "/auth/**",
+                //     "/api/auth/register",
+                //     "/api/auth/login",
+                //     "/api/auth/refresh-token"
+                // ).permitAll()
+                // .requestMatchers("/v3/api-docs/**").permitAll()
                 
                 // Endpoints par rôle
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/fellah/**").hasAnyRole("FELLAH", "ADMIN")
                 .requestMatchers("/api/v1/client/**").hasAnyRole("CLIENT", "ADMIN")
@@ -53,5 +74,14 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(
+            JwtAuthenticationFilter filter) {
+        FilterRegistrationBean<JwtAuthenticationFilter> registration = 
+            new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 }

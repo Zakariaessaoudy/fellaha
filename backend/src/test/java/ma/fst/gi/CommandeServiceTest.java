@@ -1,6 +1,6 @@
 package ma.fst.gi;
 
-import com.fellah.backend.Repository.*;
+import com.fellah.backend.repository.*;
 import com.fellah.backend.dto.request.CommandeRequestDTO;
 import com.fellah.backend.dto.response.CommandeResponseDTO;
 import com.fellah.backend.model.*;
