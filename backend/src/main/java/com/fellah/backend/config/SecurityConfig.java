@@ -38,7 +38,14 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 // Endpoints publics
-                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers(
+                    "/api/auth/login",
+                    "/api/auth/register",
+                    "/api/auth/register/initiate",
+                    "/api/auth/register/verify",
+                    "/api/auth/refresh",
+                    "/api/auth/refresh-token"
+                ).permitAll()
                 .requestMatchers("/v3/api-docs/**").permitAll()
                 // .requestMatchers(
                 //     "/api/auth/**", 
@@ -50,6 +57,7 @@ public class SecurityConfig {
                 // .requestMatchers("/v3/api-docs/**").permitAll()
                 
                 // Endpoints par rôle
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/fellah/**").hasAnyRole("FELLAH", "ADMIN")
                 .requestMatchers("/api/v1/client/**").hasAnyRole("CLIENT", "ADMIN")
