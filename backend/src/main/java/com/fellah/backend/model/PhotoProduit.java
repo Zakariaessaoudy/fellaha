@@ -44,4 +44,6 @@ public class PhotoProduit {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "produit_id", nullable = false)
     private Produit produit;
+    @Column(name = "public_id", length = 200)
+private String publicId;
 }

@@ -6,6 +6,7 @@ import '../../features/client/screens/cart_screen.dart';
 import '../../features/client/screens/commande_screen.dart';
 import '../../features/client/screens/explore_screen.dart';
 import '../../features/client/screens/profil_screen.dart';
+import '../../main.dart';
 
 class MainContainer extends StatefulWidget {
   const MainContainer({super.key});

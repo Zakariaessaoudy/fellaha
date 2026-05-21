@@ -69,7 +69,7 @@ class AppRouter {
       // 🔹 PROFILE (destination finale)
       GoRoute(
         path: '/profile',
-        builder: (context, state) => const Profil(),
+        builder: (context, state) => const ProfilScreen(),
       ),
     ],
   );

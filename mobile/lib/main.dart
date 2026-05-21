@@ -1,18 +1,21 @@
-
-
 import 'package:flutter/material.dart';
-import 'features/client/screens/cart_screen.dart';
 
+import 'features/auth/screnns/login_screen.dart';
+import 'features/client/screens/cart_screen.dart';
 import 'features/client/screens/commande_screen.dart';
 import 'features/client/screens/explore_screen.dart';
 import 'features/client/screens/profil_screen.dart';
+import 'features/client/services/auth_service.dart';
 
-void main() {
-  runApp(const FellahApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final bool loggedIn = await AuthService.isLoggedIn();
+  runApp(FellahApp(startLoggedIn: loggedIn));
 }
 
 class FellahApp extends StatelessWidget {
-  const FellahApp({super.key});
+  final bool startLoggedIn;
+  const FellahApp({super.key, required this.startLoggedIn});
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +25,16 @@ class FellahApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.green,
         useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF1B5E20)),
       ),
-      home: const MainNavigationScreen(),
+      home: startLoggedIn
+          ? const MainNavigationScreen()
+          : const LoginScreen(),
+      routes: {
+        '/login': (_) => const LoginScreen(),
+        '/home':  (_) => const MainNavigationScreen(),
+      },
     );
   }
 }
@@ -37,8 +48,6 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
-
-  // ✅ Pages créées une seule fois dans initState via late
   late final List<Widget> _screens;
 
   @override
@@ -46,12 +55,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     super.initState();
     _screens = [
       ExploreScreen(
-        onProduct: (p) => setState(() => _currentIndex = 1),
         onTabChange: (i) => setState(() => _currentIndex = i),
-      ),                        // 0 : EXPLORER
-      const CartScreen(),       // 1 : PANIER
-      const CommandesScreen(),  // 2 : COMMANDES
-      const ProfilScreen(),     // 3 : PROFIL
+      ),
+      const CartScreen(),
+      const CommandesScreen(),
+      const ProfilScreen(),
     ];
   }
 
@@ -64,13 +72,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
+        onTap: (i) => setState(() => _currentIndex = i),
       ),
     );
   }
 }
 
-// ── BOTTOM NAV BAR ────────────────────────────────────────────────────
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
@@ -84,7 +91,7 @@ class CustomBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      {'icon': Icons.search,                 'label': 'EXPLORER'},
+      {'icon': Icons.search,              'label': 'EXPLORER'},
       {'icon': Icons.shopping_cart_outlined, 'label': 'PANIER'},
       {'icon': Icons.receipt_long_outlined,  'label': 'COMMANDES'},
       {'icon': Icons.person_outline,         'label': 'PROFIL'},
@@ -92,13 +99,11 @@ class CustomBottomNavBar extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.fromLTRB(
-        16, 8, 16,
-        MediaQuery.of(context).padding.bottom + 8,
-      ),
+          16, 8, 16, MediaQuery.of(context).padding.bottom + 8),
       decoration: const BoxDecoration(
         color: Color(0xFF1B5E20),
         borderRadius: BorderRadius.only(
-          topLeft:  Radius.circular(20),
+          topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
         ),
       ),
@@ -108,41 +113,20 @@ class CustomBottomNavBar extends StatelessWidget {
           final isSelected = currentIndex == index;
           return GestureDetector(
             onTap: () => onTap(index),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? const Color(0xFF00450D)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    items[index]['icon'] as IconData,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(items[index]['icon'] as IconData,
                     color: isSelected
                         ? Colors.white
-                        : Colors.white.withOpacity(0.55),
-                    size: 24,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    items[index]['label'] as String,
+                        : Colors.white.withOpacity(0.5)),
+                Text(items[index]['label'] as String,
                     style: TextStyle(
-                      color: isSelected
-                          ? Colors.white
-                          : Colors.white.withOpacity(0.55),
-                      fontSize: 9,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ],
-              ),
+                        color: isSelected
+                            ? Colors.white
+                            : Colors.white.withOpacity(0.5),
+                        fontSize: 10)),
+              ],
             ),
           );
         }),

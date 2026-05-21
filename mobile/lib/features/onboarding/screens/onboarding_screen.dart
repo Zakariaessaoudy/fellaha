@@ -4,13 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../client/screens/product_detail_screen.dart';
 import '../../farmer/screens/Product.dart';
 import '../models/onboarding_model.dart';
 import '../widgets/onboarding_page.dart';
 import '../widgets/onboarding_dots.dart';
 import '../../../core/storage/local_storage.dart';
-import '../../client/screens/profil_screen.dart';
+
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});

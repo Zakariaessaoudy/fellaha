@@ -20,25 +20,26 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
+
 public class AuthController {
-    
+
     private final UtilisateurService utilisateurService;
     private final JwtService jwtService;
-    
+
     /**
      * Endpoint de connexion
      */
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         log.info("Requête de connexion pour : {}", request.email());
-        
+
         try {
             // Authentification via le service
             Utilisateur utilisateur = utilisateurService.authenticate(request.email(), request.password());
-            
+
             // Génération du token JWT
             String token = jwtService.generateToken(utilisateur);
-            
+
             // Réponse avec les informations utilisateur
             AuthResponse response = new AuthResponse(
                 token,
@@ -48,23 +49,23 @@ public class AuthController {
                 utilisateur.getTelephone(),
                 utilisateur.getRole()
             );
-            
+
             return ResponseEntity.ok(response);
-            
+
         } catch (RuntimeException e) {
             log.error("Erreur lors de la connexion : {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(new AuthResponse(null, null, null, null, null, null, e.getMessage()));
         }
     }
-    
+
     /**
      * Endpoint d'inscription
      */
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         log.info("Requête d'inscription pour : {}", request.email());
-        
+
         try {
             // Inscription via le service
             Utilisateur utilisateur = utilisateurService.register(
@@ -74,10 +75,10 @@ public class AuthController {
                 request.password(),
                 request.role()
             );
-            
+
             // Génération du token JWT
             String token = jwtService.generateToken(utilisateur);
-            
+
             // Réponse avec les informations utilisateur
             AuthResponse response = new AuthResponse(
                 token,
@@ -86,16 +87,16 @@ public class AuthController {
                 utilisateur.getNom(),
                 utilisateur.getRole()
             );
-            
+
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
-            
+
         } catch (RuntimeException e) {
             log.error("Erreur lors de l'inscription : {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new AuthResponse(null, null, null, null, null, null, e.getMessage()));
         }
     }
-    
+
     /**
      * Endpoint pour récupérer le profil de l'utilisateur connecté
      */
@@ -103,7 +104,7 @@ public class AuthController {
     public ResponseEntity<?> getProfile(@RequestAttribute("userId") Long userId) {
         try {
             Utilisateur utilisateur = utilisateurService.findById(userId);
-            
+
             Map<String, Object> profile = new HashMap<>();
             profile.put("id", utilisateur.getId());
             profile.put("email", utilisateur.getEmail());
@@ -115,15 +116,15 @@ public class AuthController {
             profile.put("photoUrl", utilisateur.getPhotoUrl());
             profile.put("actif", utilisateur.isActif());
             profile.put("dateCreation", utilisateur.getDateCreation());
-            
+
             return ResponseEntity.ok(profile);
-            
+
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", e.getMessage()));
         }
     }
-    
+
     /**
      * Endpoint pour mettre à jour le profil
      */
@@ -131,7 +132,7 @@ public class AuthController {
     public ResponseEntity<?> updateProfile(
             @RequestAttribute("userId") Long userId,
             @RequestBody Map<String, String> updates) {
-        
+
         try {
             Utilisateur utilisateur = utilisateurService.updateProfile(
                 userId,
@@ -140,7 +141,7 @@ public class AuthController {
                 updates.get("description"),
                 updates.get("photoUrl")
             );
-            
+
             Map<String, Object> response = new HashMap<>();
             response.put("id", utilisateur.getId());
             response.put("nom", utilisateur.getNom());
@@ -148,15 +149,15 @@ public class AuthController {
             response.put("description", utilisateur.getDescription());
             response.put("photoUrl", utilisateur.getPhotoUrl());
             response.put("message", "Profil mis à jour avec succès");
-            
+
             return ResponseEntity.ok(response);
-            
+
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", e.getMessage()));
         }
     }
-    
+
     /**
      * Endpoint pour changer le mot de passe
      */
@@ -164,22 +165,22 @@ public class AuthController {
     public ResponseEntity<?> changePassword(
             @RequestAttribute("userId") Long userId,
             @RequestBody Map<String, String> passwords) {
-        
+
         try {
             utilisateurService.changePassword(
                 userId,
                 passwords.get("oldPassword"),
                 passwords.get("newPassword")
             );
-            
+
             return ResponseEntity.ok(Map.of("message", "Mot de passe changé avec succès"));
-            
+
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", e.getMessage()));
         }
     }
-    
+
     /**
      * Endpoint pour rafraîchir le token
      */
@@ -188,15 +189,15 @@ public class AuthController {
         try {
             String token = authHeader.substring(7);
             String newToken = jwtService.refreshToken(token);
-            
+
             return ResponseEntity.ok(Map.of("token", newToken));
-            
+
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", "Token invalide ou expiré"));
         }
     }
-    
+
     /**
      * Endpoint de déconnexion (côté client, le token est simplement supprimé)
      */
