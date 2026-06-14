@@ -1,69 +1,76 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/features/farmer/screens/add_product_screen.dart';
-import 'package:mobile/features/farmer/screens/dashboard.dart';
-import 'package:mobile/features/farmer/screens/famer_voir_profile.dart';
-import 'package:mobile/features/farmer/screens/farmer_profile.dart';
-import 'package:mobile/features/farmer/screens/order_detail_screen.dart';
-import 'package:mobile/features/farmer/screens/order_list_screen.dart';
+import 'package:go_router/go_router.dart';
 
-// Auth screens
-import '../../features/auth/screens/phone_screen.dart';
-import '../../features/auth/screens/otp_screen.dart';
-import '../../features/auth/screens/role_selection_screen.dart';
+// 🔹 Screens
+import '../../features/client/screens/explore_screen.dart';
+import '../../features/onboarding/screens/onboarding_screen.dart';
+import '../../features/client/screens/profil_screen.dart';
 
-// Farmer screens
-import '../../features/farmer/screens/my_products_screen.dart';
+// 🔹 Storage
+import '../storage/local_storage.dart';
 
 class AppRouter {
-  // ── Auth routes ──────────────────────────────────────────────────────────
-  static const String phone = '/';
-  static const String otp = '/otp';
-  static const String role = '/role';
+  static final GoRouter router = GoRouter(
+    initialLocation: '/onboarding',
 
-  // ── Farmer routes ────────────────────────────────────────────────────────
-  static const String farmerDashboard = '/farmer/dashboard';
-  static const String addProduct = '/farmer/add-product';
-  static const String myProducts = '/farmer/my-products';
-  static const String ordersList  = '/farmer/orders';
-  static const String orderDetail = '/farmer/orders/detail';
-  static const String farmerProfile   = '/farmer/profile';
-  static const String voirProfile     = '/farmer/voir-profile';  
-  static const String cart = '/cart';  
-  static Route generateRoute(RouteSettings settings) {
-    switch (settings.name) {
+    // 🔁 REDIRECTION GLOBALE
+    redirect: (context, state) {
+      final seen = LocalStorage.isOnboardingSeenSync();
+      // ⚠️ utilise une version sync (voir en bas)
 
-      // Auth
-      case phone:
-        return MaterialPageRoute(builder: (_) => PhoneScreen());
+      final isOnboarding = state.uri.path == '/onboarding';
 
-      case otp:
-        return MaterialPageRoute(builder: (_) => const OtpScreen());
+      // 👉 Si onboarding jamais vu → forcer onboarding
+      if (!seen && !isOnboarding) {
+        return '/onboarding';
+      }
 
-      case role:
-        return MaterialPageRoute(builder: (_) => const RoleSelectionScreen());
+      // 👉 Si déjà vu → skip onboarding
+      if (seen && isOnboarding) {
+        return '/profile';
+      }
 
-      // Farmer
-      case farmerDashboard:
-        return MaterialPageRoute(builder: (_) => const FarmerDashboardScreen());
-      case addProduct:
-        return MaterialPageRoute(builder: (_) => const AddProductScreen());
-      case myProducts:
-        return MaterialPageRoute(builder: (_) => const MyProductsScreen());
-      case ordersList:
-      return MaterialPageRoute(builder: (_) => const OrdersListScreen());
-      case orderDetail:
-      return MaterialPageRoute(builder: (_) => OrderDetailScreen(order: settings.arguments));
-      case farmerProfile:
-        return MaterialPageRoute(builder: (_) => const FarmerProfileScreen());
-      case voirProfile:
-        return MaterialPageRoute(builder: (_) => const FarmerVoirProfileScreen());
-      default:
-        return MaterialPageRoute(
-          builder: (_) => const Scaffold(
-            body: Center(child: Text('Page not found')),    
-          ),
-        );
-    }
-  }
+      return null;
+    },
+
+    routes: [
+      // 🔹 ONBOARDING
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/explore',
+        name: 'explore',
+        builder: (context, state) {
+          return ExploreScreen(
+            onProduct: (product) {
+              context.push('/product-detail', extra: product);
+            },
+            onTabChange: (tab) {
+              switch (tab) {
+                case 'home':
+                  context.go('/home');
+                  break;
+                case 'cart':
+                  context.go('/cart');
+                  break;
+                case 'orders':
+                  context.go('/orders');
+                  break;
+                case 'profile':
+                  context.go('/profile');
+                  break;
+              }
+            },
+          );
+        },
+      ),
+      // 🔹 PROFILE (destination finale)
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfilScreen(),
+      ),
+    ],
+  );
 }
-

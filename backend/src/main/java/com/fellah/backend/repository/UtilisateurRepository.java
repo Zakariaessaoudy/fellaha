@@ -1,4 +1,4 @@
-package com.fellah.backend.repository;
+package com.fellah.backend.Repository;
 
 import com.fellah.backend.model.Utilisateur;
 import com.fellah.backend.model.enums.Role;
