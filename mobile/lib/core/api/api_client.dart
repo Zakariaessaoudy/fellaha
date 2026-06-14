@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import '../config/app_config.dart';
 
 class ApiClient {
   ApiClient._();
   static final ApiClient instance = ApiClient._();
 
-  // TODO: replace with your backend base URL or make configurable
-  final String baseUrl = 'https://api.example.com';
+  final String baseUrl = AppConfig.apiBaseUrl;
 
   Future<dynamic> get(String path) async {
     final uri = Uri.parse('$baseUrl$path');

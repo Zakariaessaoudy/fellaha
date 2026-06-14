@@ -1,11 +1,10 @@
-
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import '../../../core/config/app_config.dart';
 import 'auth_service.dart';
 
 class ApiClient {
-  static const String baseUrl = 'http://localhost:8081';
+  static const String baseUrl = AppConfig.apiBaseUrl;
 
   static Dio get instance {
     final dio = Dio(
@@ -29,12 +28,16 @@ class ApiClient {
           handler.next(options);
         },
         onResponse: (response, handler) {
-          debugPrint('← ${response.statusCode} ${response.requestOptions.path}');
+          debugPrint(
+            '← ${response.statusCode} ${response.requestOptions.path}',
+          );
           handler.next(response);
         },
         onError: (DioException error, handler) {
-          debugPrint('✗ ${error.response?.statusCode} '
-              '${error.requestOptions.path} — ${error.message}');
+          debugPrint(
+            '✗ ${error.response?.statusCode} '
+            '${error.requestOptions.path} — ${error.message}',
+          );
           handler.next(error);
         },
       ),
