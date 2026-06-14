@@ -7,9 +7,14 @@ import 'features/client/screens/explore_screen.dart';
 import 'features/client/screens/profil_screen.dart';
 import 'features/client/services/auth_service.dart';
 import 'core/router/app_router.dart';
+import 'core/services/api_service.dart';
+import 'core/services/backend_api_service.dart';
+import 'core/services/mock_api_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  const useMocks = bool.fromEnvironment('DEV_MOCKS', defaultValue: false);
+  ApiService.instance = useMocks ? MockApiService() : BackendApiService();
   final bool loggedIn = await AuthService.isLoggedIn();
   runApp(FellahApp(startLoggedIn: loggedIn));
 }
