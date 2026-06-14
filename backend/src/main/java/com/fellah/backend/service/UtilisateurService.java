@@ -3,7 +3,7 @@ package com.fellah.backend.service;
 import com.fellah.backend.dto.request.RegisterInitiateRequest;
 import com.fellah.backend.model.Utilisateur;
 import com.fellah.backend.model.enums.Role;
-import com.fellah.backend.Repository.UtilisateurRepository;
+import com.fellah.backend.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
