@@ -69,7 +69,6 @@ public class Produit {
     @Column(name = "date_creation", nullable = false, updatable = false)
     private LocalDateTime dateCreation;
 
-    // ─────────── Relations ───────────
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fellah_id", nullable = false)
@@ -90,8 +89,7 @@ public class Produit {
     @OneToMany(mappedBy = "produit", fetch = FetchType.LAZY)
     private List<AvisProduit> avis = new ArrayList<>();
 
-    // ─────────── Méthodes helper (sync bidirectionnelle) ───────────
-
+  
     public void ajouterPhoto(PhotoProduit photo) {
         photos.add(photo);
         photo.setProduit(this);
