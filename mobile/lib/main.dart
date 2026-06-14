@@ -6,6 +6,7 @@ import 'features/client/screens/commande_screen.dart';
 import 'features/client/screens/explore_screen.dart';
 import 'features/client/screens/profil_screen.dart';
 import 'features/client/services/auth_service.dart';
+import 'core/router/app_router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,7 +35,9 @@ class FellahApp extends StatelessWidget {
       routes: {
         '/login': (_) => const LoginScreen(),
         '/home':  (_) => const MainNavigationScreen(),
+        ...AppRouter.materialRoutes,
       },
+      onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
 }

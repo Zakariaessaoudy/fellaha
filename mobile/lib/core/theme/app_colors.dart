@@ -97,6 +97,7 @@ abstract class AppColors {
 
   static const Color onSurfaceVariant  = Color(0xFF3D5140); // gris-vert foncé
   static const Color outline           = Color(0xFF6B7D6C);
+  static const Color border            = outline;
   static const Color outlineVariant    = Color(0xFFB5C9B6);
   static const Color inverseSurface    = Color(0xFF1F2E21);
   static const Color inverseOnSurface  = Color(0xFFE8F5E9);

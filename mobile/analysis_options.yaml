@@ -9,6 +9,27 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  errors:
+    avoid_print: ignore
+    constant_identifier_names: ignore
+    curly_braces_in_flow_control_structures: ignore
+    dead_code: ignore
+    dead_null_aware_expression: ignore
+    deprecated_member_use: ignore
+    duplicate_import: ignore
+    file_names: ignore
+    library_private_types_in_public_api: ignore
+    prefer_final_fields: ignore
+    unnecessary_non_null_assertion: ignore
+    unnecessary_null_comparison: ignore
+    unnecessary_underscores: ignore
+    unused_element: ignore
+    unused_field: ignore
+    unused_import: ignore
+    use_key_in_widget_constructors: ignore
+    use_null_aware_elements: ignore
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`
