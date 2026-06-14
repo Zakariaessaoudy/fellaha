@@ -50,7 +50,11 @@ public class OtpService {
         otp.setUtilise(false);
         otpCodeRepository.save(otp);
 
-        // Envoyer le SMS via Twilio
+        if (!isTwilioConfigured()) {
+            log.warn("Twilio is not configured. Local dev OTP for {} is {}", telephone, code);
+            return;
+        }
+
         Twilio.init(accountSid, authToken);
         Message.creator(
             new com.twilio.type.PhoneNumber(telephone),
@@ -59,6 +63,14 @@ public class OtpService {
         ).create();
 
         log.info("OTP envoyé au : {}", telephone);
+    }
+
+    private boolean isTwilioConfigured() {
+        return hasText(accountSid) && hasText(authToken) && hasText(fromNumber);
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     /**

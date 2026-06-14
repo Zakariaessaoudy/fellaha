@@ -7,13 +7,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class SmsService {
     
-    // Pour la production, intégrez un service comme Twilio, OVH SMS, etc.
     public void sendSms(String telephone, String message) {
-        // En développement, juste logguer
-        log.info("SMS envoyé à {} : {}", telephone, message);
-        
-        // TODO: Intégrer un vrai service SMS (Twilio, Vonage, etc.)
-        // Exemple avec Twilio: 
-        // twilioService.send(telephone, message);
+        log.info("SMS fallback for {}: {}", telephone, message);
     }
 }
