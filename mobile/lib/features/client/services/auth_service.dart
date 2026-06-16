@@ -49,14 +49,14 @@ class AuthService {
         },
       );
 
-      final data = response.data;
-      // Vérifie si le token est bien présent dans la réponse AuthResponse du backend
-      if (data['token'] != null) {
-        await saveToken(data['token']);
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final token = data['accessToken'] ?? data['token'];
+      if (token != null) {
+        await saveToken(token as String);
         await _saveUser(data);
         return data;
       }
-      throw Exception('Structure de réponse invalide (token manquant)');
+      throw Exception('Structure de réponse invalide (accessToken manquant)');
     } on DioException catch (e) {
       throw Exception(e.response?.data['message'] ?? 'Erreur de connexion');
     }
