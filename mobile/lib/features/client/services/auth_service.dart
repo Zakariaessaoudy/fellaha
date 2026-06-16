@@ -36,6 +36,13 @@ class AuthService {
     return token != null && token.isNotEmpty;
   }
 
+  static Future<String?> currentUserRole() async {
+    final user = await getUser();
+    final nestedUser = user?['user'];
+    final role = nestedUser is Map ? nestedUser['role'] : user?['role'];
+    return role?.toString().toUpperCase();
+  }
+
   static Future<Map<String, dynamic>> login({
     required String email,
     required String password,
@@ -43,10 +50,7 @@ class AuthService {
     try {
       final response = await ApiClient.instance.post(
         '/api/auth/login',
-        data: {
-          'email': email,
-          'password': password,
-        },
+        data: {'email': email, 'password': password},
       );
 
       final data = Map<String, dynamic>.from(response.data as Map);
@@ -81,7 +85,7 @@ class AuthService {
         },
       );
 
-      final data = response.data;
+      final data = Map<String, dynamic>.from(response.data as Map);
       if (data['token'] != null) {
         await saveToken(data['token']);
         await _saveUser(data);
@@ -103,7 +107,9 @@ class AuthService {
       final response = await ApiClient.instance.get('/api/auth/profile');
       return response.data;
     } on DioException catch (e) {
-      throw Exception('Impossible de récupérer le profil (${e.response?.statusCode})');
+      throw Exception(
+        'Impossible de récupérer le profil (${e.response?.statusCode})',
+      );
     }
   }
 
@@ -140,13 +146,12 @@ class AuthService {
     try {
       await ApiClient.instance.post(
         '/api/auth/change-password',
-        data: {
-          'oldPassword': oldPassword,
-          'newPassword': newPassword,
-        },
+        data: {'oldPassword': oldPassword, 'newPassword': newPassword},
       );
     } on DioException catch (e) {
-      throw Exception(e.response?.data['error'] ?? 'Erreur changement mot de passe');
+      throw Exception(
+        e.response?.data['error'] ?? 'Erreur changement mot de passe',
+      );
     }
   }
 

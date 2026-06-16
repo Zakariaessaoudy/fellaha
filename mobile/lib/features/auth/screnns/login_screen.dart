@@ -36,11 +36,20 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-      await AuthService.login(
+      final user = await AuthService.login(
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text,
       );
-      if (mounted) Navigator.pushReplacementNamed(context, '/home');
+      final nestedUser = user['user'];
+      final role = (nestedUser is Map ? nestedUser['role'] : user['role'])
+          ?.toString()
+          .toUpperCase();
+      if (mounted) {
+        Navigator.pushReplacementNamed(
+          context,
+          role == 'FELLAH' ? '/farmer-dashboard' : '/home',
+        );
+      }
     } catch (e) {
       setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {

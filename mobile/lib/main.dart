@@ -9,6 +9,7 @@ import 'features/client/screens/commande_screen.dart';
 import 'features/client/screens/explore_screen.dart';
 import 'features/client/screens/profil_screen.dart';
 import 'features/client/services/auth_service.dart';
+import 'features/farmer/screens/dashboard.dart';
 import 'core/router/app_router.dart';
 import 'core/services/api_service.dart';
 import 'core/services/backend_api_service.dart';
@@ -19,12 +20,16 @@ void main() async {
   const useMocks = bool.fromEnvironment('DEV_MOCKS', defaultValue: false);
   ApiService.instance = useMocks ? MockApiService() : BackendApiService();
   final bool loggedIn = await AuthService.isLoggedIn();
-  runApp(FellahApp(startLoggedIn: loggedIn));
+  final String? userRole = loggedIn
+      ? await AuthService.currentUserRole()
+      : null;
+  runApp(FellahApp(startLoggedIn: loggedIn, userRole: userRole));
 }
 
 class FellahApp extends StatelessWidget {
   final bool startLoggedIn;
-  const FellahApp({super.key, required this.startLoggedIn});
+  final String? userRole;
+  const FellahApp({super.key, required this.startLoggedIn, this.userRole});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +44,9 @@ class FellahApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B5E20)),
         ),
         home: startLoggedIn
-            ? const MainNavigationScreen()
+            ? (userRole == 'FELLAH'
+                  ? const FarmerDashboardScreen()
+                  : const MainNavigationScreen())
             : const LoginScreen(),
         routes: {
           '/login': (_) => const LoginScreen(),
