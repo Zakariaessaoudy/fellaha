@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'core/providers/sample_provider.dart';
 import 'features/auth/screnns/login_screen.dart';
 import 'features/auth/screnns/register_screen.dart';
 import 'features/client/screens/cart_screen.dart';
@@ -26,22 +28,27 @@ class FellahApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'FELLah',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.green,
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B5E20)),
+    return ChangeNotifierProvider(
+      create: (_) => SampleProvider()..loadCart(),
+      child: MaterialApp(
+        title: 'FELLah',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          primarySwatch: Colors.green,
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B5E20)),
+        ),
+        home: startLoggedIn
+            ? const MainNavigationScreen()
+            : const LoginScreen(),
+        routes: {
+          '/login': (_) => const LoginScreen(),
+          '/register': (_) => const RegisterScreen(),
+          '/home': (_) => const MainNavigationScreen(),
+          ...AppRouter.materialRoutes,
+        },
+        onGenerateRoute: AppRouter.onGenerateRoute,
       ),
-      home: startLoggedIn ? const MainNavigationScreen() : const LoginScreen(),
-      routes: {
-        '/login': (_) => const LoginScreen(),
-        '/register': (_) => const RegisterScreen(),
-        '/home': (_) => const MainNavigationScreen(),
-        ...AppRouter.materialRoutes,
-      },
-      onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
 }
