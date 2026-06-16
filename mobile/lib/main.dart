@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'features/auth/screnns/login_screen.dart';
+import 'features/auth/screnns/register_screen.dart';
 import 'features/client/screens/cart_screen.dart';
 import 'features/client/screens/commande_screen.dart';
 import 'features/client/screens/explore_screen.dart';
@@ -31,15 +32,13 @@ class FellahApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.green,
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF1B5E20)),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B5E20)),
       ),
-      home: startLoggedIn
-          ? const MainNavigationScreen()
-          : const LoginScreen(),
+      home: startLoggedIn ? const MainNavigationScreen() : const LoginScreen(),
       routes: {
         '/login': (_) => const LoginScreen(),
-        '/home':  (_) => const MainNavigationScreen(),
+        '/register': (_) => const RegisterScreen(),
+        '/home': (_) => const MainNavigationScreen(),
         ...AppRouter.materialRoutes,
       },
       onGenerateRoute: AppRouter.onGenerateRoute,
@@ -62,9 +61,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void initState() {
     super.initState();
     _screens = [
-      ExploreScreen(
-        onTabChange: (i) => setState(() => _currentIndex = i),
-      ),
+      ExploreScreen(onTabChange: (i) => setState(() => _currentIndex = i)),
       const CartScreen(),
       const CommandesScreen(),
       const ProfilScreen(),
@@ -74,10 +71,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: _currentIndex,
         onTap: (i) => setState(() => _currentIndex = i),
@@ -99,15 +93,19 @@ class CustomBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      {'icon': Icons.search,              'label': 'EXPLORER'},
+      {'icon': Icons.search, 'label': 'EXPLORER'},
       {'icon': Icons.shopping_cart_outlined, 'label': 'PANIER'},
-      {'icon': Icons.receipt_long_outlined,  'label': 'COMMANDES'},
-      {'icon': Icons.person_outline,         'label': 'PROFIL'},
+      {'icon': Icons.receipt_long_outlined, 'label': 'COMMANDES'},
+      {'icon': Icons.person_outline, 'label': 'PROFIL'},
     ];
 
     return Container(
       padding: EdgeInsets.fromLTRB(
-          16, 8, 16, MediaQuery.of(context).padding.bottom + 8),
+        16,
+        8,
+        16,
+        MediaQuery.of(context).padding.bottom + 8,
+      ),
       decoration: const BoxDecoration(
         color: Color(0xFF1B5E20),
         borderRadius: BorderRadius.only(
@@ -124,16 +122,21 @@ class CustomBottomNavBar extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(items[index]['icon'] as IconData,
+                Icon(
+                  items[index]['icon'] as IconData,
+                  color: isSelected
+                      ? Colors.white
+                      : Colors.white.withOpacity(0.5),
+                ),
+                Text(
+                  items[index]['label'] as String,
+                  style: TextStyle(
                     color: isSelected
                         ? Colors.white
-                        : Colors.white.withOpacity(0.5)),
-                Text(items[index]['label'] as String,
-                    style: TextStyle(
-                        color: isSelected
-                            ? Colors.white
-                            : Colors.white.withOpacity(0.5),
-                        fontSize: 10)),
+                        : Colors.white.withOpacity(0.5),
+                    fontSize: 10,
+                  ),
+                ),
               ],
             ),
           );

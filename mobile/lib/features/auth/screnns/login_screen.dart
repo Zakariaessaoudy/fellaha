@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../client/services/auth_service.dart';
 
-
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -14,10 +13,10 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailCtrl    = TextEditingController();
+  final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
-  bool _isLoading     = false;
-  bool _obscure       = true;
+  bool _isLoading = false;
+  bool _obscure = true;
   String? _error;
 
   @override
@@ -32,10 +31,13 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _error = 'Veuillez remplir tous les champs');
       return;
     }
-    setState(() { _isLoading = true; _error = null; });
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       await AuthService.login(
-        email:    _emailCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text,
       );
       if (mounted) Navigator.pushReplacementNamed(context, '/home');
@@ -62,7 +64,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     children: [
                       Container(
-                        width: 80, height: 80,
+                        width: 80,
+                        height: 80,
                         decoration: BoxDecoration(
                           color: const Color(0xFF1B5E20),
                           borderRadius: BorderRadius.circular(24),
@@ -72,16 +75,22 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text('FELLah',
-                          style: GoogleFonts.montserrat(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF1B5E20))),
+                      Text(
+                        'FELLah',
+                        style: GoogleFonts.montserrat(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF1B5E20),
+                        ),
+                      ),
                       const SizedBox(height: 6),
-                      Text('Produits frais du terroir',
-                          style: GoogleFonts.workSans(
-                              fontSize: 14,
-                              color: const Color(0xFF717A6D))),
+                      Text(
+                        'Produits frais du terroir',
+                        style: GoogleFonts.workSans(
+                          fontSize: 14,
+                          color: const Color(0xFF717A6D),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -110,7 +119,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   suffix: IconButton(
                     icon: Icon(
                       _obscure ? Icons.visibility_off : Icons.visibility,
-                      color: const Color(0xFF717A6D), size: 20,
+                      color: const Color(0xFF717A6D),
+                      size: 20,
                     ),
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
@@ -127,16 +137,25 @@ class _LoginScreenState extends State<LoginScreen> {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: Colors.red.shade200),
                     ),
-                    child: Row(children: [
-                      Icon(Icons.error_outline,
-                          color: Colors.red.shade400, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(_error!,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: Colors.red.shade400,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _error!,
                             style: TextStyle(
-                                color: Colors.red.shade700, fontSize: 13)),
-                      ),
-                    ]),
+                              color: Colors.red.shade700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
 
                 const SizedBox(height: 28),
@@ -150,19 +169,42 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1B5E20),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       elevation: 0,
                     ),
                     child: _isLoading
                         ? const SizedBox(
-                        width: 22, height: 22,
-                        child: CircularProgressIndicator(
-                            color: Colors.white, strokeWidth: 2.5))
-                        : Text('Se connecter',
-                        style: GoogleFonts.montserrat(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16)),
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.5,
+                            ),
+                          )
+                        : Text(
+                            'Se connecter',
+                            style: GoogleFonts.montserrat(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: TextButton(
+                    onPressed: _isLoading
+                        ? null
+                        : () => Navigator.pushNamed(context, '/register'),
+                    child: Text(
+                      'Créer un compte',
+                      style: GoogleFonts.workSans(
+                        color: const Color(0xFF1B5E20),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -173,11 +215,14 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _label(String text) => Text(text,
-      style: GoogleFonts.workSans(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: const Color(0xFF41493E)));
+  Widget _label(String text) => Text(
+    text,
+    style: GoogleFonts.workSans(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: const Color(0xFF41493E),
+    ),
+  );
 
   Widget _field({
     required TextEditingController controller,
@@ -210,11 +255,12 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-              color: Color(0xFF1B5E20), width: 1.5),
+          borderSide: const BorderSide(color: Color(0xFF1B5E20), width: 1.5),
         ),
-        contentPadding:
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
       ),
     );
   }
