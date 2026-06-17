@@ -13,18 +13,35 @@ import type {
 export const authApi = {
   login: async (payload: LoginRequest): Promise<LoginResponse> => {
     const response = await axiosInstance.post<LoginApiResponse>('/api/auth/login', payload)
-    const me = await axios.get<AuthUser>(`${API_BASE_URL}/api/auth/me`, {
-      headers: {
-        Authorization: `Bearer ${response.data.accessToken}`,
-      },
-    })
+
+    let user: AuthUser = {
+      ...response.data.user,
+      jobTitle: 'Administration FELLah',
+      permissions: [],
+      avatarUrl: response.data.user.avatarUrl ?? '',
+    }
+
+    try {
+      const me = await axios.get<AuthUser>(`${API_BASE_URL}/api/auth/me`, {
+        headers: {
+          Authorization: `Bearer ${response.data.accessToken}`,
+        },
+      })
+      user = {
+        ...me.data,
+        avatarUrl: me.data.avatarUrl ?? '',
+      }
+    } catch {
+      // Login already returned enough admin identity data; do not fail sign-in
+      // just because the optional profile refresh is unavailable.
+    }
 
     return {
       accessToken: response.data.accessToken,
       refreshToken: response.data.refreshToken,
       tokenType: response.data.tokenType,
       expiresIn: response.data.expiresIn,
-      user: me.data,
+      user,
     }
   },
   refresh: (payload: RefreshTokenRequest) =>
