@@ -168,6 +168,7 @@ class AppNotification {
 
 import '../../auth/models/utilisateur_model.dart';
 
+import '../../../core/utils/json_utils.dart';
 import '../../client/models/categorie_model.dart';
 import '../../client/models/commande_model.dart';
 
@@ -199,42 +200,47 @@ class Produit {
   });
 
   factory Produit.fromJson(Map<String, dynamic> json) {
+    final status = _normalizeProductStatus(json['statut'] ?? json['status']);
     return Produit(
-      id: json['id'],
-      nom: json['nom'],
+      id: parseInt(json['id']),
+      nom: json['nom'] ?? json['name'] ?? '',
       description: json['description'],
-      prix: (json['prix'] as num).toDouble(),
+      prix: parseDouble(json['prix'] ?? json['price']),
 
       // ✅ Backend envoie "KG" pas "kg"
       unite: Unite.values.firstWhere(
-            (e) => e.name == json['unite'],
+        (e) => e.name == '${json['unite'] ?? json['unit']}'.toUpperCase(),
         orElse: () => Unite.KG,
       ),
 
       // ✅ Backend envoie "quantiteDisponible" pas "quantite_disponible"
-      quantiteDisponible: json['quantiteDisponible'] ?? json['quantite_disponible'] ?? 0,
+      quantiteDisponible: parseInt(
+        json['quantiteDisponible'] ??
+            json['quantite_disponible'] ??
+            json['stock'],
+      ),
 
       // ✅ orElse pour éviter crash si valeur inconnue
       statut: StatutProduit.values.firstWhere(
-            (e) => e.name == json['statut'],
+        (e) => e.name == status,
         orElse: () => StatutProduit.ACTIF,
       ),
 
       // ✅ Backend envoie "dateCreation" pas "date_creation"
-      dateCreation: DateTime.parse(
-        json['dateCreation'] ?? json['date_creation'] ?? DateTime.now().toIso8601String(),
+      dateCreation: parseDate(
+        json['dateCreation'] ?? json['date_creation'] ?? json['createdAt'],
       ),
 
       // ✅ Backend envoie fellahId + nomFellah (pas un objet fellah complet)
       fellah: json['fellahId'] != null
           ? Utilisateur(
-        id: json['fellahId'],
-        nom: json['nomFellah'] ?? 'Inconnu',
-        telephone: '',
-        role: Role.FELLAH,
-        actif: true,
-        dateCreation: DateTime.now(),
-      )
+              id: parseInt(json['fellahId']),
+              nom: json['nomFellah'] ?? json['farmer'] ?? 'Inconnu',
+              telephone: '',
+              role: Role.FELLAH,
+              actif: true,
+              dateCreation: DateTime.now(),
+            )
           : json['fellah'] != null
           ? Utilisateur.fromJson(json['fellah'])
           : null,
@@ -243,10 +249,10 @@ class Produit {
       // ✅ Corrigé — récupère icone depuis le backend
       categorie: json['categorieId'] != null
           ? Categorie(
-        id: json['categorieId'],
-        nom: json['nomCategorie'] ?? '',
-        icone: json['icone'],  // ← ajoute le champ icone
-      )
+              id: parseInt(json['categorieId']),
+              nom: json['nomCategorie'] ?? json['category'] ?? '',
+              icone: json['icone'], // ← ajoute le champ icone
+            )
           : json['categorie'] != null
           ? Categorie.fromJson(json['categorie'])
           : null,
@@ -256,6 +262,24 @@ class Produit {
           .map((p) => PhotoProduit.fromJson(p))
           .toList(),
     );
+  }
+}
+
+String _normalizeProductStatus(dynamic value) {
+  switch ('${value ?? 'ACTIF'}'.toUpperCase()) {
+    case 'ACTIVE':
+    case 'ACTIF':
+      return 'ACTIF';
+    case 'EPUISE':
+    case 'ÉPUISÉ':
+    case 'OUT_OF_STOCK':
+      return 'EPUISE';
+    case 'INACTIVE':
+    case 'SUSPENDED':
+    case 'SUSPENDU':
+      return 'SUSPENDU';
+    default:
+      return 'ACTIF';
   }
 }
 
@@ -278,7 +302,7 @@ class PhotoProduit {
   factory PhotoProduit.fromJson(Map<String, dynamic> json) {
     return PhotoProduit(
       id: json['id'],
-      url: json['url'],
+      url: json['url'] ?? json['photoPrincipale'] ?? '',
       ordre: json['ordre'] ?? 0,
       publicId: json['publicId'],
       principale: json['principale'] ?? false,
@@ -292,5 +316,6 @@ class PhotoProduit {
 
     return sorted;
   }
-// lib/core/dto/categorie_dto.dart
+
+  // lib/core/dto/categorie_dto.dart
 }

@@ -3,6 +3,7 @@ import 'package:mobile/core/models/order_status.dart';
 import 'package:mobile/core/theme/app_theme2.dart';
 import '../../../../shared/widgets/bottom_nav_bar.dart';
 import '../../../../shared/widgets/top_app_bar.dart';
+import '../../client/services/commande_service.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final dynamic order;
@@ -19,17 +20,37 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _currentStatus = OrderStatusHelpers.fromApi(widget.order['status'] as String);
+    _currentStatus = OrderStatusHelpers.fromApi('${widget.order['status']}');
   }
 
   Future<void> _updateStatus(OrderStatus newStatus) async {
     setState(() => _isUpdating = true);
-    await Future.delayed(const Duration(milliseconds: 600));
-    setState(() {
-      _currentStatus = newStatus;
-      _isUpdating = false;
-    });
-    _showSnack(_statusActionLabel(newStatus));
+    try {
+      final orderId = int.tryParse('${widget.order['id']}');
+      if (orderId == null) {
+        throw Exception('Identifiant commande invalide');
+      }
+
+      if (newStatus == OrderStatus.acceptee) {
+        await CommandeService.accepter(orderId);
+      } else if (newStatus == OrderStatus.livree) {
+        if (_currentStatus == OrderStatus.acceptee) {
+          await CommandeService.expedier(orderId);
+        }
+        await CommandeService.livrer(orderId);
+      } else if (newStatus == OrderStatus.annulee) {
+        await CommandeService.refuser(orderId, 'Refusé par le fellah');
+      }
+
+      setState(() {
+        _currentStatus = newStatus;
+        _isUpdating = false;
+      });
+      _showSnack(_statusActionLabel(newStatus));
+    } catch (e) {
+      setState(() => _isUpdating = false);
+      _showSnack('Erreur mise à jour: $e');
+    }
   }
 
   void _showSnack(String msg) {
@@ -45,10 +66,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   String _statusActionLabel(OrderStatus status) {
     switch (status) {
-      case OrderStatus.acceptee:  return 'Commande acceptée ✓';
-      case OrderStatus.livree:    return 'Commande marquée livrée ✓';
-      case OrderStatus.annulee:   return 'Commande annulée';
-      default:                    return 'Statut mis à jour';
+      case OrderStatus.acceptee:
+        return 'Commande acceptée ✓';
+      case OrderStatus.livree:
+        return 'Commande marquée livrée ✓';
+      case OrderStatus.annulee:
+        return 'Commande annulée';
+      default:
+        return 'Statut mis à jour';
     }
   }
 
@@ -80,8 +105,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               color: AppColors.surfaceContainerHigh,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.arrow_back_ios_new,
-                                size: 16, color: AppColors.onSurface),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new,
+                              size: 16,
+                              color: AppColors.onSurface,
+                            ),
                           ),
                         ),
                       ),
@@ -91,7 +119,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              order['id'],
+                              '${order['id']}',
                               style: const TextStyle(
                                 fontFamily: 'Montserrat',
                                 fontWeight: FontWeight.w900,
@@ -100,7 +128,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               ),
                             ),
                             Text(
-                              '${order['articles']} articles',
+                              '${order['articles'] ?? order['article_count'] ?? 0} articles',
                               style: const TextStyle(
                                 fontFamily: 'WorkSans',
                                 fontSize: 12,
@@ -151,12 +179,28 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   // ── Timeline ───────────────────────────────────────────────────────────────
   Widget _buildTimeline() {
     final steps = [
-      {'label': 'Reçue',    'icon': Icons.inbox_outlined,          'status': OrderStatus.enAttente},
-      {'label': 'Acceptée', 'icon': Icons.check_circle_outline,    'status': OrderStatus.acceptee},
-      {'label': 'Livrée',   'icon': Icons.local_shipping_outlined, 'status': OrderStatus.livree},
+      {
+        'label': 'Reçue',
+        'icon': Icons.inbox_outlined,
+        'status': OrderStatus.enAttente,
+      },
+      {
+        'label': 'Acceptée',
+        'icon': Icons.check_circle_outline,
+        'status': OrderStatus.acceptee,
+      },
+      {
+        'label': 'Livrée',
+        'icon': Icons.local_shipping_outlined,
+        'status': OrderStatus.livree,
+      },
     ];
 
-    final order = [OrderStatus.enAttente, OrderStatus.acceptee, OrderStatus.livree];
+    final order = [
+      OrderStatus.enAttente,
+      OrderStatus.acceptee,
+      OrderStatus.livree,
+    ];
     final currentIdx = _currentStatus == OrderStatus.annulee
         ? -1
         : order.indexOf(_currentStatus);
@@ -177,8 +221,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     color: AppColors.errorContainer,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.cancel_outlined,
-                      color: AppColors.error, size: 22),
+                  child: const Icon(
+                    Icons.cancel_outlined,
+                    color: AppColors.error,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 const Text(
@@ -199,7 +246,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   return Expanded(
                     child: Container(
                       height: 2,
-                      color: isDone ? AppColors.primary : AppColors.outlineVariant,
+                      color: isDone
+                          ? AppColors.primary
+                          : AppColors.outlineVariant,
                     ),
                   );
                 }
@@ -214,7 +263,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: isDone ? AppColors.primary : AppColors.surfaceContainerHigh,
+                        color: isDone
+                            ? AppColors.primary
+                            : AppColors.surfaceContainerHigh,
                         shape: BoxShape.circle,
                         border: isActive
                             ? Border.all(color: AppColors.primary, width: 2)
@@ -232,8 +283,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       style: TextStyle(
                         fontFamily: 'WorkSans',
                         fontSize: 10,
-                        fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
-                        color: isDone ? AppColors.primary : AppColors.outlineVariant,
+                        fontWeight: isActive
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                        color: isDone
+                            ? AppColors.primary
+                            : AppColors.outlineVariant,
                       ),
                     ),
                   ],
@@ -244,7 +299,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   // ── Section wrapper ────────────────────────────────────────────────────────
-  Widget _buildSection({required IconData icon, required String title, required Widget child}) {
+  Widget _buildSection({
+    required IconData icon,
+    required String title,
+    required Widget child,
+  }) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
@@ -259,12 +318,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               children: [
                 Icon(icon, size: 16, color: AppColors.secondary),
                 const SizedBox(width: 8),
-                Text(title,
-                    style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: AppColors.onSurface)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    color: AppColors.onSurface,
+                  ),
+                ),
               ],
             ),
           ),
@@ -279,11 +341,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Widget _buildOrderSummary(dynamic order) {
     return Column(
       children: [
-        _InfoRow(label: 'Commande', value: order['id']),
+        _InfoRow(label: 'Commande', value: '${order['id']}'),
         const SizedBox(height: 10),
-        _InfoRow(label: 'Client', value: order['client']),
+        _InfoRow(
+          label: 'Client',
+          value: '${order['client'] ?? order['client_name'] ?? ''}',
+        ),
         const SizedBox(height: 10),
-        _InfoRow(label: 'Articles', value: '${order['articles']} articles'),
+        _InfoRow(
+          label: 'Articles',
+          value: '${order['articles'] ?? order['article_count'] ?? 0} articles',
+        ),
         const SizedBox(height: 10),
         _InfoRow(label: 'Paiement', value: 'À la livraison'),
       ],
@@ -311,7 +379,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
           ),
           Text(
-            '${(order['total'] as double).toStringAsFixed(2)} DH',
+            '${((order['total'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)} DH',
             style: const TextStyle(
               fontFamily: 'Montserrat',
               fontWeight: FontWeight.w900,
@@ -366,18 +434,47 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color bg; Color fg; String label;
+    Color bg;
+    Color fg;
+    String label;
     switch (status) {
-      case OrderStatus.enAttente: bg = AppColors.tertiaryFixed;    fg = AppColors.tertiary;        label = 'En attente'; break;
-      case OrderStatus.acceptee:  bg = AppColors.secondary;         fg = Colors.white;              label = 'Acceptée';   break;
-      case OrderStatus.livree:    bg = AppColors.primaryContainer;  fg = Colors.white;              label = 'Livrée';     break;
-      case OrderStatus.annulee:   bg = AppColors.errorContainer;    fg = AppColors.error;           label = 'Annulée';    break;
+      case OrderStatus.enAttente:
+        bg = AppColors.tertiaryFixed;
+        fg = AppColors.tertiary;
+        label = 'En attente';
+        break;
+      case OrderStatus.acceptee:
+        bg = AppColors.secondary;
+        fg = Colors.white;
+        label = 'Acceptée';
+        break;
+      case OrderStatus.livree:
+        bg = AppColors.primaryContainer;
+        fg = Colors.white;
+        label = 'Livrée';
+        break;
+      case OrderStatus.annulee:
+        bg = AppColors.errorContainer;
+        fg = AppColors.error;
+        label = 'Annulée';
+        break;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(label.toUpperCase(),
-          style: TextStyle(fontFamily: 'WorkSans', fontWeight: FontWeight.w700, fontSize: 10, letterSpacing: 0.8, color: fg)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          fontFamily: 'WorkSans',
+          fontWeight: FontWeight.w700,
+          fontSize: 10,
+          letterSpacing: 0.8,
+          color: fg,
+        ),
+      ),
     );
   }
 }
@@ -390,19 +487,32 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 80,
-            child: Text(label,
-                style: const TextStyle(fontFamily: 'WorkSans', fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.onSurfaceVariant)),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 80,
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'WorkSans',
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppColors.onSurfaceVariant,
           ),
-          Expanded(
-            child: Text(value,
-                style: const TextStyle(fontFamily: 'WorkSans', fontSize: 13, color: AppColors.onSurface)),
+        ),
+      ),
+      Expanded(
+        child: Text(
+          value,
+          style: const TextStyle(
+            fontFamily: 'WorkSans',
+            fontSize: 13,
+            color: AppColors.onSurface,
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 }
 
 // ── Action Button ──────────────────────────────────────────────────────────────
@@ -425,42 +535,55 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.transparent,
-        child: InkWell(
+    color: Colors.transparent,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: isLoading ? null : onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: isOutlined ? Colors.transparent : color,
+          border: isOutlined ? Border.all(color: color, width: 1.5) : null,
           borderRadius: BorderRadius.circular(12),
-          onTap: isLoading ? null : onTap,
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              color: isOutlined ? Colors.transparent : color,
-              border: isOutlined ? Border.all(color: color, width: 1.5) : null,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: isOutlined ? null : [
-                BoxShadow(color: color.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 4)),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (isLoading)
-                  SizedBox(
-                    width: 18, height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: isOutlined ? color : Colors.white),
-                  )
-                else ...[
-                  Icon(icon, color: isOutlined ? color : Colors.white, size: 18),
-                  const SizedBox(width: 8),
-                  Text(label,
-                      style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          color: isOutlined ? color : Colors.white)),
+          boxShadow: isOutlined
+              ? null
+              : [
+                  BoxShadow(
+                    color: color.withOpacity(0.25),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
-              ],
-            ),
-          ),
         ),
-      );
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (isLoading)
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: isOutlined ? color : Colors.white,
+                ),
+              )
+            else ...[
+              Icon(icon, color: isOutlined ? color : Colors.white, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  color: isOutlined ? color : Colors.white,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
 }

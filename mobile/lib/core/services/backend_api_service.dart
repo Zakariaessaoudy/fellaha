@@ -1,6 +1,7 @@
 import '../../features/client/dto/panier_dto.dart';
 import '../../features/client/models/commande_model.dart';
 import '../../features/client/services/api_client.dart';
+import '../utils/json_utils.dart';
 import '../models/model.dart';
 import '../models/order_status.dart';
 import 'api_service.dart';
@@ -60,7 +61,7 @@ class BackendApiService implements ApiService {
     return content.map((json) {
       final commande = Commande.fromJson(json);
       return OrderModel(
-        id: commande.numero.isNotEmpty ? commande.numero : commande.id.toString(),
+        id: commande.id.toString(),
         clientName: commande.client?.nom ?? json['nomClient'] ?? '',
         articleCount: commande.lignes.length,
         total: commande.montantTotal,
@@ -79,28 +80,29 @@ class BackendApiService implements ApiService {
 
     return _pageContent(response.data).map((json) {
       final photos = json['photos'] as List<dynamic>? ?? [];
-      final firstPhoto = photos.isNotEmpty ? photos.first as Map<String, dynamic> : null;
+      final firstPhoto = photos.isNotEmpty
+          ? photos.first as Map<String, dynamic>
+          : null;
+      final status = '${json['statut'] ?? json['status'] ?? ''}'.toUpperCase();
 
       return ProductModel(
         id: '${json['id'] ?? ''}',
         name: json['nom'] ?? '',
         category: json['nomCategorie'] ?? '',
-        price: (json['prix'] as num? ?? 0).toDouble(),
+        price: parseDouble(json['prix']),
         unit: json['unite'] ?? 'KG',
-        quantity: json['quantiteDisponible'] ?? 0,
+        quantity: parseInt(json['quantiteDisponible']),
         harvestDate: DateTime.tryParse(json['dateCreation'] ?? ''),
         description: json['description'] ?? '',
-        imageUrl: firstPhoto?['url'],
-        isActive: '${json['statut'] ?? ''}'.toUpperCase() == 'ACTIF',
+        imageUrl: firstPhoto?['url'] ?? json['photoPrincipale'],
+        isActive: status == 'ACTIF' || status == 'ACTIVE',
+        categoryId: parseInt(json['categorieId']),
       );
     }).toList();
   }
 
   List<Map<String, dynamic>> _pageContent(dynamic data) {
-    final raw = data is Map<String, dynamic> ? data['content'] : null;
-    return (raw as List<dynamic>? ?? [])
-        .whereType<Map<String, dynamic>>()
-        .toList();
+    return listFromPage(data);
   }
 
   OrderStatus _orderStatus(StatutCommande statut) {

@@ -33,14 +33,21 @@ extension OrderStatusHelpers on OrderStatus {
     switch (value.toLowerCase()) {
       case 'accepted':
       case 'acceptee':
+      case 'acceptée':
+      case 'confirmee':
+      case 'confirmed':
         return OrderStatus.acceptee;
       case 'delivered':
       case 'livree':
       case 'livrée':
+      case 'expediee':
+      case 'expédiée':
         return OrderStatus.livree;
       case 'cancelled':
       case 'annulee':
       case 'annulée':
+      case 'refusee':
+      case 'refusée':
         return OrderStatus.annulee;
       default:
         return OrderStatus.enAttente;

@@ -1,10 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_theme2.dart';
-//import '../../../core/services/farmer_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile/shared/widgets/bottom_nav_bar.dart';
 import '../../../../shared/widgets/top_app_bar.dart';
+import '../../client/services/categorie_service.dart';
+import '../../client/services/produit_service.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
@@ -26,8 +27,21 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final List<XFile> _images = [];
   bool _isLoading = false;
 
-  final List<String> _categories = ['Légumes', 'Fruits', 'Céréales', 'Huiles', 'Produits laitiers'];
+  List<CategorieDTO> _categoryOptions = [];
+  List<String> _categories = [
+    'Légumes',
+    'Fruits',
+    'Céréales',
+    'Huiles',
+    'Produits laitiers',
+  ];
   final List<String> _units = ['par kg', 'par sac', 'par caisse', 'à l\'unité'];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCategories();
+  }
 
   @override
   void dispose() {
@@ -41,30 +55,49 @@ class _AddProductScreenState extends State<AddProductScreen> {
   // ── Image picker ───────────────────────────────────────────────────────────
   Future<void> _pickImage() async {
     if (_images.length >= 4) return;
-    // final picker = ImagePicker();
-    // final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
-    // if (picked != null) setState(() => _images.add(File(picked.path)));
-    _showSnack('ImagePicker: ajoute image_picker dans pubspec.yaml');
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+    );
+    if (picked != null) setState(() => _images.add(picked));
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final categories = await CategorieService.listerToutes();
+      if (!mounted || categories.isEmpty) return;
+      setState(() {
+        _categoryOptions = categories;
+        _categories = categories.map((c) => c.nom).toList();
+        _category = _categories.first;
+      });
+    } catch (_) {
+      _showSnack('Catégories indisponibles: réessayez après connexion backend');
+    }
   }
 
   // ── Submit ─────────────────────────────────────────────────────────────────
   Future<void> _publish() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_harvestDate == null) { _showSnack('Sélectionnez la date de récolte'); return; }
+    if (_categoryOptions.isEmpty) {
+      _showSnack('Catégories indisponibles: impossible de publier');
+      return;
+    }
 
     setState(() => _isLoading = true);
     try {
-      // await FarmerService.createProduct(
-      //   name: _nameCtrl.text.trim(),
-      //   category: _category,
-      //   price: double.parse(_priceCtrl.text),
-      //   unit: _unit,
-      //   quantity: int.parse(_quantityCtrl.text),
-      //   harvestDate: _harvestDate!,
-      //   description: _descCtrl.text.trim(),
-      //   image: _images.isNotEmpty ? _images.first : null,
-      // );
-      await Future.delayed(const Duration(seconds: 1)); // mock
+      final categoryId = _categoryOptions
+          .firstWhere((category) => category.nom == _category)
+          .id;
+      await ProduitService.creer(
+        nom: _nameCtrl.text.trim(),
+        description: _descCtrl.text.trim(),
+        prix: double.parse(_priceCtrl.text.replaceAll(',', '.')),
+        unite: _backendUnit(_unit),
+        quantiteDisponible: int.parse(_quantityCtrl.text),
+        categorieId: categoryId,
+      );
       if (mounted) {
         _showSnack('Produit publié avec succès ✓');
         Navigator.pop(context);
@@ -73,6 +106,19 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _showSnack(e.toString());
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  String _backendUnit(String label) {
+    switch (label) {
+      case 'par sac':
+        return 'CAISSE';
+      case 'par caisse':
+        return 'CAISSE';
+      case 'à l\'unité':
+        return 'UNITE';
+      default:
+        return 'KG';
     }
   }
 
@@ -95,18 +141,24 @@ class _AddProductScreenState extends State<AddProductScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // ── Header
-              const Text('Nouveau produit',
-                  style: TextStyle(
-                      fontFamily: 'Montserrat',
-                      fontWeight: FontWeight.w700,
-                      fontSize: 18,
-                      color: AppColors.onSurface)),
+              const Text(
+                'Nouveau produit',
+                style: TextStyle(
+                  fontFamily: 'Montserrat',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  color: AppColors.onSurface,
+                ),
+              ),
               const SizedBox(height: 4),
-              const Text('Détaillez votre récolte pour les acheteurs.',
-                  style: TextStyle(
-                      fontFamily: 'WorkSans',
-                      fontSize: 13,
-                      color: AppColors.onSurfaceVariant)),
+              const Text(
+                'Détaillez votre récolte pour les acheteurs.',
+                style: TextStyle(
+                  fontFamily: 'WorkSans',
+                  fontSize: 13,
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(height: 24),
 
               // ── Photo upload
@@ -136,26 +188,33 @@ class _AddProductScreenState extends State<AddProductScreen> {
               // ── Prix + unité
               _buildLabel('Prix et Unité'),
               const SizedBox(height: 8),
-              Row(children: [
-                Expanded(
-                  child: _buildTextField(
-                    controller: _priceCtrl,
-                    hint: '0.00',
-                    suffix: 'DH',
-                    keyboardType: TextInputType.number,
-                    validator: (v) => v!.isEmpty ? 'Requis' : null,
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildTextField(
+                      controller: _priceCtrl,
+                      hint: '0.00',
+                      suffix: 'DH',
+                      keyboardType: TextInputType.number,
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Requis';
+                        return double.tryParse(v.replaceAll(',', '.')) == null
+                            ? 'Prix invalide'
+                            : null;
+                      },
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  width: 120,
-                  child: _buildDropdown(
-                    value: _unit,
-                    items: _units,
-                    onChanged: (v) => setState(() => _unit = v!),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 120,
+                    child: _buildDropdown(
+                      value: _unit,
+                      items: _units,
+                      onChanged: (v) => setState(() => _unit = v!),
+                    ),
                   ),
-                ),
-              ]),
+                ],
+              ),
               const SizedBox(height: 18),
 
               // ── Quantité
@@ -165,7 +224,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 controller: _quantityCtrl,
                 hint: '0',
                 keyboardType: TextInputType.number,
-                validator: (v) => v!.isEmpty ? 'Requis' : null,
+                validator: (v) {
+                  if (v == null || v.isEmpty) return 'Requis';
+                  return int.tryParse(v) == null ? 'Quantité invalide' : null;
+                },
               ),
               const SizedBox(height: 18),
 
@@ -180,7 +242,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
               const SizedBox(height: 8),
               _buildTextField(
                 controller: _descCtrl,
-                hint: 'Décrivez la qualité, la provenance ou la méthode de culture...',
+                hint:
+                    'Décrivez la qualité, la provenance ou la méthode de culture...',
                 maxLines: 4,
               ),
               const SizedBox(height: 32),
@@ -193,10 +256,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   'Votre annonce sera visible immédiatement après\nvalidation par notre équipe de modération.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      fontFamily: 'WorkSans',
-                      fontSize: 11,
-                      color: AppColors.outline,
-                      height: 1.6),
+                    fontFamily: 'WorkSans',
+                    fontSize: 11,
+                    color: AppColors.outline,
+                    height: 1.6,
+                  ),
                 ),
               ),
             ],
@@ -237,22 +301,31 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       color: AppColors.surfaceContainerHigh,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.photo_camera_outlined,
-                        color: AppColors.secondary, size: 26),
+                    child: const Icon(
+                      Icons.photo_camera_outlined,
+                      color: AppColors.secondary,
+                      size: 26,
+                    ),
                   ),
                   const SizedBox(height: 10),
-                  const Text('Ajouter des photos (1 à 4)',
-                      style: TextStyle(
-                          fontFamily: 'WorkSans',
-                          fontWeight: FontWeight.w500,
-                          fontSize: 13,
-                          color: AppColors.onSurfaceVariant)),
+                  const Text(
+                    'Ajouter des photos (1 à 4)',
+                    style: TextStyle(
+                      fontFamily: 'WorkSans',
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  const Text('Format JPG ou PNG, max 5Mo par fichier',
-                      style: TextStyle(
-                          fontFamily: 'WorkSans',
-                          fontSize: 11,
-                          color: AppColors.outline)),
+                  const Text(
+                    'Format JPG ou PNG, max 5Mo par fichier',
+                    style: TextStyle(
+                      fontFamily: 'WorkSans',
+                      fontSize: 11,
+                      color: AppColors.outline,
+                    ),
+                  ),
                 ],
               )
             : ListView.separated(
@@ -270,14 +343,21 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           color: AppColors.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.add, color: AppColors.secondary),
+                        child: const Icon(
+                          Icons.add,
+                          color: AppColors.secondary,
+                        ),
                       ),
                     );
                   }
                   return ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                   child: Image.network(_images[i].path,
-                      width: 100, height: 116, fit: BoxFit.cover),
+                    child: Image.file(
+                      File(_images[i].path),
+                      width: 100,
+                      height: 116,
+                      fit: BoxFit.cover,
+                    ),
                   );
                 },
               ),
@@ -308,13 +388,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
         decoration: BoxDecoration(
           color: AppColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: AppColors.secondary.withOpacity(0.1),
-          ),
+          border: Border.all(color: AppColors.secondary.withOpacity(0.1)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.eco_outlined, color: AppColors.secondary, size: 18),
+            const Icon(
+              Icons.eco_outlined,
+              color: AppColors.secondary,
+              size: 18,
+            ),
             const SizedBox(width: 10),
             Text(
               _harvestDate == null
@@ -330,8 +412,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ),
             ),
             const Spacer(),
-            const Icon(Icons.calendar_today_outlined,
-                size: 16, color: AppColors.outline),
+            const Icon(
+              Icons.calendar_today_outlined,
+              size: 16,
+              color: AppColors.outline,
+            ),
           ],
         ),
       ),
@@ -363,18 +448,29 @@ class _AddProductScreenState extends State<AddProductScreen> {
           children: [
             if (_isLoading)
               const SizedBox(
-                width: 20, height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
               )
             else ...[
-              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 10),
-              const Text('Publier le produit',
-                  style: TextStyle(
-                      fontFamily: 'PlusJakartaSans',
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                      color: Colors.white)),
+              const Text(
+                'Publier le produit',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  color: Colors.white,
+                ),
+              ),
             ],
           ],
         ),
@@ -384,15 +480,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   // ── Reusable field builders ────────────────────────────────────────────────
   Widget _buildLabel(String text) => Text(
-        text.toUpperCase(),
-        style: const TextStyle(
-          fontFamily: 'WorkSans',
-          fontWeight: FontWeight.w700,
-          fontSize: 10,
-          letterSpacing: 1.5,
-          color: AppColors.onSurfaceVariant,
-        ),
-      );
+    text.toUpperCase(),
+    style: const TextStyle(
+      fontFamily: 'WorkSans',
+      fontWeight: FontWeight.w700,
+      fontSize: 10,
+      letterSpacing: 1.5,
+      color: AppColors.onSurfaceVariant,
+    ),
+  );
 
   Widget _buildTextField({
     required TextEditingController controller,
@@ -401,72 +497,75 @@ class _AddProductScreenState extends State<AddProductScreen> {
     String? suffix,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
-  }) =>
-      Container(
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainerHigh,
+  }) => Container(
+    decoration: BoxDecoration(
+      color: AppColors.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: TextFormField(
+      controller: controller,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      validator: validator,
+      style: const TextStyle(fontFamily: 'WorkSans', fontSize: 14),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(
+          color: AppColors.outlineVariant,
+          fontSize: 13,
+        ),
+        suffixText: suffix,
+        suffixStyle: const TextStyle(
+          fontFamily: 'WorkSans',
+          fontWeight: FontWeight.w700,
+          color: AppColors.onSurfaceVariant,
+        ),
+        border: InputBorder.none,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
+        focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
-        child: TextFormField(
-          controller: controller,
-          maxLines: maxLines,
-          keyboardType: keyboardType,
-          validator: validator,
-          style: const TextStyle(fontFamily: 'WorkSans', fontSize: 14),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(
-                color: AppColors.outlineVariant, fontSize: 13),
-            suffixText: suffix,
-            suffixStyle: const TextStyle(
-                fontFamily: 'WorkSans',
-                fontWeight: FontWeight.w700,
-                color: AppColors.onSurfaceVariant),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14, vertical: 14),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide:
-                  const BorderSide(color: AppColors.primary, width: 1.5),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide:
-                  const BorderSide(color: AppColors.error, width: 1),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide:
-                  const BorderSide(color: AppColors.error, width: 1.5),
-            ),
-          ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.error, width: 1),
         ),
-      );
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+        ),
+      ),
+    ),
+  );
 
   Widget _buildDropdown({
     required String value,
     required List<String> items,
     required void Function(String?) onChanged,
-  }) =>
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(12),
+  }) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+    decoration: BoxDecoration(
+      color: AppColors.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: DropdownButtonHideUnderline(
+      child: DropdownButton<String>(
+        value: value,
+        isExpanded: true,
+        style: const TextStyle(
+          fontFamily: 'WorkSans',
+          fontSize: 14,
+          color: AppColors.onSurface,
         ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            value: value,
-            isExpanded: true,
-            style: const TextStyle(
-                fontFamily: 'WorkSans', fontSize: 14, color: AppColors.onSurface),
-            icon: const Icon(Icons.expand_more, color: AppColors.outline),
-            items: items
-                .map((i) => DropdownMenuItem(value: i, child: Text(i)))
-                .toList(),
-            onChanged: onChanged,
-          ),
-        ),
-      );
+        icon: const Icon(Icons.expand_more, color: AppColors.outline),
+        items: items
+            .map((i) => DropdownMenuItem(value: i, child: Text(i)))
+            .toList(),
+        onChanged: onChanged,
+      ),
+    ),
+  );
 }

@@ -1,4 +1,5 @@
 import '../models/commande_model.dart';
+import '../../../core/utils/json_utils.dart';
 import 'api_client.dart';
 
 class CommandeService {
@@ -25,8 +26,9 @@ class CommandeService {
 
   static Future<List<Commande>> mesCommandes() async {
     final response = await ApiClient.instance.get('$baseUrl/mes-commandes');
-    final List<dynamic> rawList = response.data['content'] ?? [];
-    return rawList.map((json) => Commande.fromJson(json)).toList();
+    return listFromPage(
+      response.data,
+    ).map((json) => Commande.fromJson(json)).toList();
   }
 
   static Future<Commande> getById(int id) async {
@@ -59,8 +61,9 @@ class CommandeService {
       '$baseUrl/recues',
       queryParameters: {'page': page, 'size': size},
     );
-    final List<dynamic> content = response.data['content'] ?? [];
-    return content.map((json) => Commande.fromJson(json)).toList();
+    return listFromPage(
+      response.data,
+    ).map((json) => Commande.fromJson(json)).toList();
   }
 
   static Future<Commande> accepter(int id) async {

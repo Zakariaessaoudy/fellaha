@@ -62,7 +62,7 @@ class AuthService {
       }
       throw Exception('Structure de réponse invalide (accessToken manquant)');
     } on DioException catch (e) {
-      throw Exception(e.response?.data['message'] ?? 'Erreur de connexion');
+      throw Exception(_apiError(e, 'Erreur de connexion'));
     }
   }
 
@@ -86,13 +86,14 @@ class AuthService {
       );
 
       final data = Map<String, dynamic>.from(response.data as Map);
-      if (data['token'] != null) {
-        await saveToken(data['token']);
+      final token = data['accessToken'] ?? data['token'];
+      if (token != null) {
+        await saveToken(token as String);
         await _saveUser(data);
       }
       return data;
     } on DioException catch (e) {
-      throw Exception(e.response?.data['message'] ?? 'Erreur d\'inscription');
+      throw Exception(_apiError(e, 'Erreur d\'inscription'));
     }
   }
 
@@ -135,7 +136,7 @@ class AuthService {
       await _saveUser({...currentUser, ...data});
       return data;
     } on DioException catch (e) {
-      throw Exception(e.response?.data['error'] ?? 'Erreur de mise à jour');
+      throw Exception(_apiError(e, 'Erreur de mise à jour'));
     }
   }
 
@@ -149,9 +150,7 @@ class AuthService {
         data: {'oldPassword': oldPassword, 'newPassword': newPassword},
       );
     } on DioException catch (e) {
-      throw Exception(
-        e.response?.data['error'] ?? 'Erreur changement mot de passe',
-      );
+      throw Exception(_apiError(e, 'Erreur changement mot de passe'));
     }
   }
 
@@ -159,11 +158,20 @@ class AuthService {
     try {
       final response = await ApiClient.instance.post('/api/auth/refresh-token');
       final data = response.data;
-      await saveToken(data['token']);
+      await saveToken(data['accessToken'] ?? data['token']);
     } on DioException catch (_) {
       await logout();
       throw Exception('Session expirée, veuillez vous reconnecter');
     }
+  }
+
+  static String _apiError(DioException e, String fallback) {
+    final data = e.response?.data;
+    if (data is Map) {
+      return '${data['message'] ?? data['error'] ?? fallback}';
+    }
+    if (data is String && data.isNotEmpty) return data;
+    return fallback;
   }
 
   static Future<void> logout() async {

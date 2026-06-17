@@ -5,6 +5,7 @@ import '../../../core/router/app_router.dart';
 import 'package:mobile/core/theme/app_theme2.dart';
 import '../../../../shared/widgets/bottom_nav_bar.dart';
 import '../../../../shared/widgets/top_app_bar.dart';
+import '../../client/services/produit_service.dart';
 
 class MyProductsScreen extends StatefulWidget {
   const MyProductsScreen({super.key});
@@ -21,7 +22,12 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
   String _selectedCategory = 'Tous';
 
   final List<String> _categories = [
-    'Tous', 'Légumes', 'Fruits', 'Céréales', 'Huiles', 'Produits laitiers',
+    'Tous',
+    'Légumes',
+    'Fruits',
+    'Céréales',
+    'Huiles',
+    'Produits laitiers',
   ];
 
   @override
@@ -32,7 +38,10 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
 
   // ── API ────────────────────────────────────────────────────────────────────
   Future<void> _loadProducts() async {
-    setState(() { _isLoading = true; _error = null; });
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       final products = await ApiService.instance.fetchMyProducts();
       setState(() {
@@ -41,7 +50,10 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      setState(() { _error = e.toString(); _isLoading = false; });
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
     }
   }
 
@@ -49,15 +61,85 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
     final confirm = await _showDeleteDialog(product.name);
     if (!confirm) return;
 
-    setState(() => _products.remove(product));
-    _applyFilter();
     try {
-      // await FarmerService.deleteProduct(product.id);
+      await ProduitService.supprimer(int.parse(product.id));
+      setState(() => _products.remove(product));
+      _applyFilter();
+      _showSnack('Produit supprimé');
     } catch (e) {
-      setState(() { _products.add(product); _applyFilter(); });
-      _showSnack('Erreur lors de la suppression');
+      _showSnack('Erreur lors de la suppression: $e');
     }
   }
+
+  Future<void> _editProduct(ProductModel product) async {
+    final categoryId = product.categoryId;
+    if (categoryId == null || categoryId == 0) {
+      _showSnack('Catégorie manquante: impossible de modifier ce produit');
+      return;
+    }
+
+    final priceCtrl = TextEditingController(text: product.price.toString());
+    final quantityCtrl = TextEditingController(
+      text: product.quantity.toString(),
+    );
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: AppColors.surfaceContainerLowest,
+        title: const Text('Modifier le stock'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: priceCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Prix'),
+            ),
+            TextField(
+              controller: quantityCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Quantité'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, {
+              'price': priceCtrl.text,
+              'quantity': quantityCtrl.text,
+            }),
+            child: const Text('Enregistrer'),
+          ),
+        ],
+      ),
+    );
+
+    priceCtrl.dispose();
+    quantityCtrl.dispose();
+    if (result == null) return;
+
+    try {
+      await ProduitService.modifier(
+        id: int.parse(product.id),
+        nom: product.name,
+        description: product.description,
+        prix: double.parse(result['price']!.replaceAll(',', '.')),
+        unite: product.unit,
+        quantiteDisponible: int.parse(result['quantity']!),
+        categorieId: categoryId,
+      );
+      await _loadProducts();
+      _showSnack('Produit modifié');
+    } catch (e) {
+      _showSnack('Erreur modification: $e');
+    }
+  }
+
   void _applyFilter() {
     setState(() {
       _filtered = _selectedCategory == 'Tous'
@@ -65,36 +147,48 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
           : _products.where((p) => p.category == _selectedCategory).toList();
     });
   }
+
   // ── Dialogs ────────────────────────────────────────────────────────────────
   Future<bool> _showDeleteDialog(String name) async {
     return await showDialog<bool>(
           context: context,
           builder: (_) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             backgroundColor: AppColors.surfaceContainerLowest,
             title: const Text(
               'Supprimer le produit',
               style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.onSurface),
+                fontFamily: 'PlusJakartaSans',
+                fontWeight: FontWeight.w700,
+                color: AppColors.onSurface,
+              ),
             ),
             content: Text(
               'Voulez-vous vraiment supprimer "$name" ?',
               style: const TextStyle(
-                  fontFamily: 'WorkSans', color: AppColors.onSurfaceVariant),
+                fontFamily: 'WorkSans',
+                color: AppColors.onSurfaceVariant,
+              ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Annuler',
-                    style: TextStyle(color: AppColors.onSurfaceVariant)),
+                child: const Text(
+                  'Annuler',
+                  style: TextStyle(color: AppColors.onSurfaceVariant),
+                ),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Supprimer',
-                    style: TextStyle(
-                        color: AppColors.error, fontWeight: FontWeight.w700)),
+                child: const Text(
+                  'Supprimer',
+                  style: TextStyle(
+                    color: AppColors.error,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -104,8 +198,7 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
 
   void _showSnack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-          content: Text(msg), backgroundColor: AppColors.primaryContainer),
+      SnackBar(content: Text(msg), backgroundColor: AppColors.primaryContainer),
     );
   }
 
@@ -117,22 +210,25 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
       appBar: const FellahTopAppBar(),
       body: _isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: AppColors.primary))
+              child: CircularProgressIndicator(color: AppColors.primary),
+            )
           : _error != null
-              ? _buildError()
-              : _buildContent(),
+          ? _buildError()
+          : _buildContent(),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () =>
-            Navigator.pushNamed(context, AppRouter.addProduct)
-                .then((_) => _loadProducts()),
+        onPressed: () => Navigator.pushNamed(
+          context,
+          AppRouter.addProduct,
+        ).then((_) => _loadProducts()),
         backgroundColor: AppColors.primary,
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text(
           'Ajouter',
           style: TextStyle(
-              fontFamily: 'PlusJakartaSans',
-              fontWeight: FontWeight.w700,
-              color: Colors.white),
+            fontFamily: 'PlusJakartaSans',
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
         ),
       ),
       bottomNavigationBar: FellahBottomNavBar(
@@ -165,8 +261,10 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
               ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 3,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryContainer,
                   borderRadius: BorderRadius.circular(999),
@@ -205,7 +303,9 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 8),
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: isActive
                         ? AppColors.primary
@@ -244,9 +344,7 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
                     itemBuilder: (_, i) => _ProductCard(
                       product: _filtered[i],
                       onDelete: () => _deleteProduct(_filtered[i]),
-                      onEdit: () => Navigator.pushNamed(
-                              context, AppRouter.addProduct)
-                          .then((_) => _loadProducts()),
+                      onEdit: () => _editProduct(_filtered[i]),
                     ),
                   ),
                 ),
@@ -267,25 +365,30 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
               color: AppColors.surfaceContainerHigh,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.inventory_2_outlined,
-                size: 36, color: AppColors.outlineVariant),
+            child: const Icon(
+              Icons.inventory_2_outlined,
+              size: 36,
+              color: AppColors.outlineVariant,
+            ),
           ),
           const SizedBox(height: 16),
           const Text(
             'Aucun produit dans cette catégorie',
             style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontWeight: FontWeight.w600,
-                fontSize: 15,
-                color: AppColors.onSurfaceVariant),
+              fontFamily: 'PlusJakartaSans',
+              fontWeight: FontWeight.w600,
+              fontSize: 15,
+              color: AppColors.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 8),
           const Text(
             'Appuyez sur + Ajouter pour publier votre récolte',
             style: TextStyle(
-                fontFamily: 'WorkSans',
-                fontSize: 12,
-                color: AppColors.outline),
+              fontFamily: 'WorkSans',
+              fontSize: 12,
+              color: AppColors.outline,
+            ),
           ),
         ],
       ),
@@ -299,57 +402,22 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
         children: [
           const Icon(Icons.error_outline, color: AppColors.error, size: 48),
           const SizedBox(height: 12),
-          Text(_error!,
-              style: const TextStyle(color: AppColors.onSurfaceVariant)),
+          Text(
+            _error!,
+            style: const TextStyle(color: AppColors.onSurfaceVariant),
+          ),
           const SizedBox(height: 16),
           TextButton(
             onPressed: _loadProducts,
-            child: const Text('Réessayer',
-                style: TextStyle(color: AppColors.primary)),
+            child: const Text(
+              'Réessayer',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
         ],
       ),
     );
   }
-
-  // ── Mock data ──────────────────────────────────────────────────────────────
-  List<ProductModel> _mockProducts() => [
-        ProductModel(
-          id: '1', name: 'Tomates Rondes', category: 'Légumes',
-          price: 4.50, unit: 'kg', quantity: 150,
-          harvestDate: DateTime.now().subtract(const Duration(days: 2)),
-          description: 'Tomates fraîches de qualité supérieure.',
-          isActive: true,
-        ),
-        ProductModel(
-          id: '2', name: "Miel d'Argan", category: 'Huiles',
-          price: 120.00, unit: 'unité', quantity: 30,
-          harvestDate: DateTime.now().subtract(const Duration(days: 10)),
-          description: 'Miel naturel 100% pur.',
-          isActive: true,
-        ),
-        ProductModel(
-          id: '3', name: 'Carottes Bio', category: 'Légumes',
-          price: 3.00, unit: 'kg', quantity: 80,
-          harvestDate: DateTime.now().subtract(const Duration(days: 1)),
-          description: 'Carottes biologiques cultivées sans pesticides.',
-          isActive: false,
-        ),
-        ProductModel(
-          id: '4', name: 'Blé Dur', category: 'Céréales',
-          price: 2.20, unit: 'kg', quantity: 500,
-          harvestDate: DateTime.now().subtract(const Duration(days: 30)),
-          description: 'Blé dur de qualité mouture.',
-          isActive: true,
-        ),
-        ProductModel(
-          id: '5', name: 'Fromage de Chèvre', category: 'Produits laitiers',
-          price: 35.00, unit: 'unité', quantity: 20,
-          harvestDate: DateTime.now().subtract(const Duration(days: 3)),
-          description: 'Fromage artisanal de chèvre.',
-          isActive: true,
-        ),
-      ];
 }
 
 // ── Product Card ───────────────────────────────────────────────────────────────
@@ -426,7 +494,9 @@ class _ProductCard extends StatelessWidget {
                           // Active / Inactive badge
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 3),
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: product.isActive
                                   ? AppColors.secondaryContainer
@@ -452,7 +522,9 @@ class _ProductCard extends StatelessWidget {
                       // Category chip
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.tertiaryFixed,
                           borderRadius: BorderRadius.circular(4),
@@ -504,13 +576,17 @@ class _ProductCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.surfaceContainerLow,
               borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(16)),
+                bottom: Radius.circular(16),
+              ),
             ),
             child: Row(
               children: [
                 // Stock
-                const Icon(Icons.inventory_2_outlined,
-                    size: 14, color: AppColors.onSurfaceVariant),
+                const Icon(
+                  Icons.inventory_2_outlined,
+                  size: 14,
+                  color: AppColors.onSurfaceVariant,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   'Stock: ${product.quantity} ${product.unit}',
@@ -524,8 +600,11 @@ class _ProductCard extends StatelessWidget {
                 // Harvest date
                 if (product.harvestDate != null) ...[
                   const SizedBox(width: 12),
-                  const Icon(Icons.eco_outlined,
-                      size: 14, color: AppColors.secondary),
+                  const Icon(
+                    Icons.eco_outlined,
+                    size: 14,
+                    color: AppColors.secondary,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     _formatDate(product.harvestDate!),
@@ -548,8 +627,11 @@ class _ProductCard extends StatelessWidget {
                       color: AppColors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.edit_outlined,
-                        size: 16, color: AppColors.secondary),
+                    child: const Icon(
+                      Icons.edit_outlined,
+                      size: 16,
+                      color: AppColors.secondary,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -563,8 +645,11 @@ class _ProductCard extends StatelessWidget {
                       color: AppColors.errorContainer,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.delete_outline,
-                        size: 16, color: AppColors.error),
+                    child: const Icon(
+                      Icons.delete_outline,
+                      size: 16,
+                      color: AppColors.error,
+                    ),
                   ),
                 ),
               ],
@@ -577,12 +662,18 @@ class _ProductCard extends StatelessWidget {
 
   IconData _categoryIcon(String category) {
     switch (category) {
-      case 'Légumes': return Icons.eco;
-      case 'Fruits': return Icons.apple;
-      case 'Céréales': return Icons.grass;
-      case 'Huiles': return Icons.water_drop_outlined;
-      case 'Produits laitiers': return Icons.egg_alt_outlined;
-      default: return Icons.inventory_2_outlined;
+      case 'Légumes':
+        return Icons.eco;
+      case 'Fruits':
+        return Icons.apple;
+      case 'Céréales':
+        return Icons.grass;
+      case 'Huiles':
+        return Icons.water_drop_outlined;
+      case 'Produits laitiers':
+        return Icons.egg_alt_outlined;
+      default:
+        return Icons.inventory_2_outlined;
     }
   }
 

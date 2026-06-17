@@ -1,3 +1,5 @@
+import '../../../core/utils/json_utils.dart';
+
 class PanierResponseDTO {
   final int id;
   final int clientId;
@@ -20,7 +22,7 @@ class PanierResponseDTO {
       lignes: (json['lignes'] as List? ?? [])
           .map((item) => LignePanierDTO.fromJson(item))
           .toList(),
-      montantTotal: (json['total'] ?? 0).toDouble(),
+      montantTotal: parseDouble(json['total'] ?? json['montantTotal']),
       nombreArticles: json['nombreArticles'] ?? 0,
     );
   }
@@ -51,21 +53,23 @@ class LignePanierDTO {
 
   factory LignePanierDTO.fromJson(Map<String, dynamic> json) {
     // 🔍 Sécurisation des clés : On teste toutes les variantes possibles envoyées par l'API
-    String? urlTrouvee = json['imageProduit']
-        ?? json['image_produit']
-        ?? json['imageUrl']
-        ?? json['photoUrl']
-        ?? json['image'];
+    String? urlTrouvee =
+        json['imageProduit'] ??
+        json['image_produit'] ??
+        json['imageUrl'] ??
+        json['photoUrl'] ??
+        json['photoPrincipale'] ??
+        json['image'];
 
     return LignePanierDTO(
-      id: json['id'] ?? 0,
-      produitId: json['produitId'] ?? 0,
+      id: parseInt(json['id']),
+      produitId: parseInt(json['produitId']),
       nomProduit: json['nomProduit'] ?? 'Produit inconnu',
       imageProduit: urlTrouvee, // On affecte l'URL correspondante
       fellahNom: json['fellahNom'],
-      prixUnitaire: (json['prixUnitaire'] ?? 0).toDouble(),
-      quantite: json['quantite'] ?? 0,
-      sousTotal: (json['sousTotal'] ?? 0).toDouble(),
+      prixUnitaire: parseDouble(json['prixUnitaire']),
+      quantite: parseInt(json['quantite']),
+      sousTotal: parseDouble(json['sousTotal']),
       uniteProduit: json['uniteProduit'],
     );
   }
