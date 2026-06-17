@@ -17,7 +17,12 @@ export const productsApi = {
       .get<PaginatedResponse<ProductItem>>('/api/admin/products', { params })
       .then((response) => response.data),
   create: (payload: ProductFormValues) =>
-    axiosInstance.post<ProductMutationResponse>('/api/admin/products', payload).then((response) => response.data),
+    axiosInstance
+      .post<ProductMutationResponse>('/api/admin/products', {
+        ...payload,
+        farmerId: payload.farmerId || undefined,
+      })
+      .then((response) => response.data),
   update: (id: number, payload: UpdateProductRequest) =>
     axiosInstance.put<ProductMutationResponse>(`/api/admin/products/${id}`, payload).then((response) => response.data),
   updateStatus: (id: number, status: ProductStatus) =>

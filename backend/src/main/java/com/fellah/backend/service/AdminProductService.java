@@ -125,6 +125,12 @@ public class AdminProductService {
                 throw new IllegalArgumentException("farmerId must reference a FELLAH account");
             }
             produit.setFellah(farmer);
+        } else if (creating && produit.getFellah() == null) {
+            Utilisateur farmer = utilisateurRepository.findByRoleAndActifTrue(Role.FELLAH)
+                    .stream()
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Aucun compte FELLAH actif disponible"));
+            produit.setFellah(farmer);
         }
 
         if (creating) {

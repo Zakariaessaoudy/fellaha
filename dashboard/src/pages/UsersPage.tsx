@@ -34,7 +34,6 @@ export const UsersPage = () => {
         >
           <option value="">Tous les statuts</option>
           <option value="ACTIVE">Active</option>
-          <option value="PENDING">En attente</option>
           <option value="SUSPENDED">Suspendu</option>
         </select>
       </div>

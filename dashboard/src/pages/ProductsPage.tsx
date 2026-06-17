@@ -20,11 +20,11 @@ const emptyForm = {
   name: '',
   description: '',
   categoryId: 1,
-  farmerId: 501,
+  farmerId: 0,
   price: 0,
   currency: 'MAD',
   stock: 0,
-  unit: '250g',
+  unit: 'KG',
   status: 'ACTIVE' as ProductStatus,
 }
 
@@ -57,11 +57,11 @@ export const ProductsPage = () => {
       name: product.name,
       description: product.name,
       categoryId,
-      farmerId: 501,
+      farmerId: 0,
       price: product.price,
       currency: product.currency,
       stock: product.stock,
-      unit: '250g',
+      unit: 'KG',
       status: product.status,
     })
     setModalOpen(true)
@@ -94,7 +94,6 @@ export const ProductsPage = () => {
             <option value="">Tous les statuts</option>
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
-            <option value="PENDING">En attente</option>
           </select>
         </div>
 
@@ -233,6 +232,24 @@ export const ProductsPage = () => {
               placeholder="Stock"
               className="h-11 rounded-xl border border-border px-4 outline-none focus:border-primary"
             />
+            <input
+              value={form.farmerId || ''}
+              type="number"
+              onChange={(event) => setForm({ ...form, farmerId: Number(event.target.value) })}
+              placeholder="ID Fellah (vide = demo)"
+              className="h-11 rounded-xl border border-border px-4 outline-none focus:border-primary"
+            />
+            <select
+              value={form.unit}
+              onChange={(event) => setForm({ ...form, unit: event.target.value })}
+              className="h-11 rounded-xl border border-border px-4 outline-none focus:border-primary"
+            >
+              <option value="KG">KG</option>
+              <option value="UNITE">Unité</option>
+              <option value="LITRE">Litre</option>
+              <option value="BOTTE">Botte</option>
+              <option value="CAISSE">Caisse</option>
+            </select>
           </div>
           <textarea
             value={form.description}

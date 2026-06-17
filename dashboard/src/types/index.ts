@@ -113,8 +113,8 @@ export interface NotificationsResponse {
   items: Notification[]
 }
 
-export type UserStatus = 'ACTIVE' | 'SUSPENDED' | 'PENDING'
-export type UserRole = 'CLIENT' | 'FARMER' | 'ADMIN'
+export type UserStatus = 'ACTIVE' | 'SUSPENDED'
+export type UserRole = 'CLIENT' | 'FELLAH' | 'ADMIN'
 
 export interface UserItem {
   id: number
@@ -132,7 +132,7 @@ export interface UserDetail extends UserItem {
   totalSpent: number
 }
 
-export type ProductStatus = 'ACTIVE' | 'INACTIVE' | 'PENDING'
+export type ProductStatus = 'ACTIVE' | 'INACTIVE'
 
 export interface ProductItem {
   id: number

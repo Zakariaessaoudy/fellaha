@@ -74,8 +74,8 @@ const categories: Category[] = [
 
 const users: UserDetail[] = Array.from({ length: 48 }, (_, index) => {
   const name = moroccanNames[index % moroccanNames.length]
-  const roles = ['CLIENT', 'FARMER', 'CLIENT', 'CLIENT'] as const
-  const statuses = ['ACTIVE', 'PENDING', 'SUSPENDED', 'ACTIVE'] as const
+  const roles = ['CLIENT', 'FELLAH', 'CLIENT', 'CLIENT'] as const
+  const statuses = ['ACTIVE', 'ACTIVE', 'SUSPENDED', 'ACTIVE'] as const
 
   return {
     id: 101 + index,
@@ -109,7 +109,7 @@ const products: ProductItem[] = Array.from({ length: 42 }, (_, index) => {
     price: 45 + index * 7,
     currency: 'MAD',
     stock: 10 + index * 3,
-    status: (['ACTIVE', 'INACTIVE', 'PENDING'] as ProductStatus[])[index % 3],
+    status: (['ACTIVE', 'INACTIVE'] as ProductStatus[])[index % 2],
     rating: Number((4 + ((index % 10) * 0.1)).toFixed(1)),
   }
 })
