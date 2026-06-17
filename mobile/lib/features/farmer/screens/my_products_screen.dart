@@ -216,10 +216,10 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
           ? _buildError()
           : _buildContent(),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.pushNamed(
-          context,
-          AppRouter.addProduct,
-        ).then((_) => _loadProducts()),
+        onPressed: () =>
+            Navigator.pushNamed(context, AppRouter.addProduct).then((created) {
+              if (created == true || created == null) _loadProducts();
+            }),
         backgroundColor: AppColors.primary,
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text(
@@ -232,11 +232,8 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
         ),
       ),
       bottomNavigationBar: FellahBottomNavBar(
-        activeTab: NavTab.tableau,
-        onTabSelected: (tab) {
-          if (tab == NavTab.tableau) return;
-          // navigation vers autres tabs si besoin
-        },
+        activeTab: NavTab.marche,
+        onTabSelected: (tab) => navigateFellahTab(context, tab),
       ),
     );
   }

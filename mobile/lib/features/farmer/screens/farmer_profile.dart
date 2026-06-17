@@ -3,6 +3,7 @@ import 'package:mobile/core/theme/app_theme2.dart';
 import '../../../../shared/widgets/bottom_nav_bar.dart';
 import '../../../../shared/widgets/top_app_bar.dart';
 import 'package:mobile/core/router/app_router.dart';
+import '../../client/services/auth_service.dart';
 
 class FarmerProfileScreen extends StatelessWidget {
   const FarmerProfileScreen({super.key});
@@ -33,9 +34,7 @@ class FarmerProfileScreen extends StatelessWidget {
       ),
       bottomNavigationBar: FellahBottomNavBar(
         activeTab: NavTab.profil,
-        onTabSelected: (tab) {
-          if (tab == NavTab.tableau) Navigator.pop(context);
-        },
+        onTabSelected: (tab) => navigateFellahTab(context, tab),
       ),
     );
   }
@@ -65,8 +64,11 @@ class FarmerProfileScreen extends StatelessWidget {
                     color: Colors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      size: 16, color: Colors.white),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new,
+                    size: 16,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -141,8 +143,11 @@ class FarmerProfileScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: const [
-              Icon(Icons.location_on_outlined,
-                  color: Color(0xCCFFFFFF), size: 14),
+              Icon(
+                Icons.location_on_outlined,
+                color: Color(0xCCFFFFFF),
+                size: 14,
+              ),
               SizedBox(width: 4),
               Text(
                 'Souss-Massa, Agadir',
@@ -162,11 +167,22 @@ class FarmerProfileScreen extends StatelessWidget {
   // ── Menu Card ──────────────────────────────────────────────────────────────
   Widget _buildMenuCard(BuildContext context) {
     final items = [
-      _MenuItem(icon: Icons.person_outline,         label: 'Mes informations', route: AppRouter.voirProfile),
-      _MenuItem(icon: Icons.history_outlined,        label: 'Historique des commandes'),
-      _MenuItem(icon: Icons.notifications_outlined,  label: 'Notifications'),
-      _MenuItem(icon: Icons.translate_outlined,      label: 'Langue (FR/AR)', trailing: _LangBadge()),
-      _MenuItem(icon: Icons.info_outline,            label: 'À propos'),
+      _MenuItem(
+        icon: Icons.person_outline,
+        label: 'Mes informations',
+        route: AppRouter.voirProfile,
+      ),
+      _MenuItem(
+        icon: Icons.history_outlined,
+        label: 'Historique des commandes',
+      ),
+      _MenuItem(icon: Icons.notifications_outlined, label: 'Notifications'),
+      _MenuItem(
+        icon: Icons.translate_outlined,
+        label: 'Langue (FR/AR)',
+        trailing: _LangBadge(),
+      ),
+      _MenuItem(icon: Icons.info_outline, label: 'À propos'),
     ];
 
     return Container(
@@ -194,14 +210,18 @@ class FarmerProfileScreen extends StatelessWidget {
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(i == 0 ? 20 : 0),
                     ),
-                    onTap: () { if (item.route != null) Navigator.pushNamed(context, item.route!); },
+                    onTap: () {
+                      if (item.route != null)
+                        Navigator.pushNamed(context, item.route!);
+                    },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 16),
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
                       child: Row(
                         children: [
-                          Icon(item.icon,
-                              size: 20, color: AppColors.secondary),
+                          Icon(item.icon, size: 20, color: AppColors.secondary),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Text(
@@ -215,9 +235,11 @@ class FarmerProfileScreen extends StatelessWidget {
                             ),
                           ),
                           item.trailing ??
-                              const Icon(Icons.chevron_right,
-                                  size: 18,
-                                  color: AppColors.onSurfaceVariant),
+                              const Icon(
+                                Icons.chevron_right,
+                                size: 18,
+                                color: AppColors.onSurfaceVariant,
+                              ),
                         ],
                       ),
                     ),
@@ -233,23 +255,28 @@ class FarmerProfileScreen extends StatelessWidget {
             );
           }),
 
-          Divider(
-              color: AppColors.outlineVariant.withOpacity(0.3), height: 1),
+          Divider(color: AppColors.outlineVariant.withOpacity(0.3), height: 1),
 
           // ── Se déconnecter
           Material(
             color: Colors.transparent,
             child: InkWell(
               borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(20)),
+                bottom: Radius.circular(20),
+              ),
               onTap: () => _confirmLogout(context),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 20, vertical: 16),
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Row(
                   children: const [
-                    Icon(Icons.logout_outlined,
-                        size: 20, color: AppColors.error),
+                    Icon(
+                      Icons.logout_outlined,
+                      size: 20,
+                      color: AppColors.error,
+                    ),
                     SizedBox(width: 14),
                     Text(
                       'Se déconnecter',
@@ -275,8 +302,7 @@ class FarmerProfileScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         backgroundColor: AppColors.surfaceContainerLowest,
         title: const Text(
           'Se déconnecter',
@@ -296,20 +322,28 @@ class FarmerProfileScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler',
-                style: TextStyle(color: AppColors.onSurfaceVariant)),
+            child: const Text(
+              'Annuler',
+              style: TextStyle(color: AppColors.onSurfaceVariant),
+            ),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              // AuthService.logout();
+              await AuthService.logout();
+              if (!context.mounted) return;
               Navigator.pushNamedAndRemoveUntil(
-                  context, '/', (route) => false);
+                context,
+                '/login',
+                (route) => false,
+              );
             },
             child: const Text(
               'Déconnecter',
               style: TextStyle(
-                  color: AppColors.error, fontWeight: FontWeight.w700),
+                color: AppColors.error,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -324,35 +358,41 @@ class _MenuItem {
   final String label;
   final Widget? trailing;
   final String? route;
-  const _MenuItem(
-      {required this.icon, required this.label, this.trailing, this.route});
+  const _MenuItem({
+    required this.icon,
+    required this.label,
+    this.trailing,
+    this.route,
+  });
 }
 
 class _LangBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: const Text(
-              'FR',
-              style: TextStyle(
-                fontFamily: 'WorkSans',
-                fontWeight: FontWeight.w700,
-                fontSize: 11,
-                color: AppColors.primary,
-              ),
-            ),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: const Text(
+          'FR',
+          style: TextStyle(
+            fontFamily: 'WorkSans',
+            fontWeight: FontWeight.w700,
+            fontSize: 11,
+            color: AppColors.primary,
           ),
-          const SizedBox(width: 6),
-          const Icon(Icons.chevron_right,
-              size: 18, color: AppColors.onSurfaceVariant),
-        ],
-      );
+        ),
+      ),
+      const SizedBox(width: 6),
+      const Icon(
+        Icons.chevron_right,
+        size: 18,
+        color: AppColors.onSurfaceVariant,
+      ),
+    ],
+  );
 }

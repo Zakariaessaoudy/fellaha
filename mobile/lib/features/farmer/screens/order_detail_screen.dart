@@ -171,7 +171,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       ),
       bottomNavigationBar: FellahBottomNavBar(
         activeTab: NavTab.tableau,
-        onTabSelected: (_) {},
+        onTabSelected: (tab) => navigateFellahTab(context, tab),
       ),
     );
   }

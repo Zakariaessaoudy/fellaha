@@ -1,17 +1,13 @@
-import '../api/api_client.dart';
 import '../models/cart_summary.dart';
+import '../../features/client/dto/panier_dto.dart';
+import '../../features/client/services/api_client.dart';
 
 class SampleRepository {
-  final ApiClient api;
-
-  SampleRepository({ApiClient? api}) : api = api ?? ApiClient.instance;
+  SampleRepository();
 
   Future<CartSummary> fetchCartSummary() async {
-    final data = await api.get('/cart/summary');
-    if (data is Map<String, dynamic>) {
-      return CartSummary.fromJson(data);
-    }
-    // fallback if API returns a nested payload
-    return CartSummary.fromJson((data as Map).cast<String, dynamic>());
+    final response = await ApiClient.instance.get('/api/v1/client/panier');
+    final panier = PanierResponseDTO.fromJson(response.data);
+    return CartSummary(count: panier.lignes.length);
   }
 }

@@ -1,3 +1,8 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
+
 import '../../farmer/screens/Product.dart';
 import '../../../core/utils/json_utils.dart';
 import 'api_client.dart';
@@ -74,18 +79,44 @@ class ProduitService {
     required String unite,
     required int quantiteDisponible,
     required int categorieId,
+    List<XFile> images = const [],
   }) async {
-    final r = await ApiClient.instance.post(
-      '/api/v1/produits',
-      data: {
-        'nom': nom,
-        'description': description,
-        'prix': prix,
-        'unite': unite,
-        'quantiteDisponible': quantiteDisponible,
-        'categorieId': categorieId,
-      },
-    );
+    final payload = {
+      'nom': nom,
+      'description': description,
+      'prix': prix,
+      'unite': unite,
+      'quantiteDisponible': quantiteDisponible,
+      'categorieId': categorieId,
+    };
+
+    final Response<dynamic> r;
+    if (images.isEmpty) {
+      r = await ApiClient.instance.post('/api/v1/produits', data: payload);
+    } else {
+      final photos = <MultipartFile>[];
+      for (final image in images.take(4)) {
+        photos.add(
+          await MultipartFile.fromFile(
+            image.path,
+            filename: image.name.isNotEmpty
+                ? image.name
+                : image.path.split('/').last,
+          ),
+        );
+      }
+
+      final data = FormData.fromMap({
+        'produit': MultipartFile.fromString(
+          jsonEncode(payload),
+          contentType: DioMediaType('application', 'json'),
+          filename: 'produit.json',
+        ),
+        'photos': photos,
+      });
+
+      r = await ApiClient.instance.post('/api/v1/produits', data: data);
+    }
     return Produit.fromJson(r.data);
   }
 

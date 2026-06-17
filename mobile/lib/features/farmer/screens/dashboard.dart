@@ -9,13 +9,12 @@ import '../../../../features/farmer/widgets/order_card.dart';
 import '../../../../features/farmer/widgets/harvest_insight_card.dart';
 import 'package:mobile/core/router/app_router.dart';
 
-
 class FarmerDashboardScreen extends StatefulWidget {
   const FarmerDashboardScreen({super.key});
   @override
   State<FarmerDashboardScreen> createState() => _FarmerDashboardScreenState();
 }
- 
+
 class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
   NavTab _activeTab = NavTab.tableau;
 
@@ -31,7 +30,10 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
   }
 
   Future<void> _loadDashboardData() async {
-    setState(() { _isLoading = true; _error = null; });
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       final stats = await ApiService.instance.fetchDashboardStats();
       final orders = await ApiService.instance.fetchOrders();
@@ -55,38 +57,41 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
           const FellahTopAppBar(),
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
                 : _error != null
-                    ? _buildError()
-                    : SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildHeroBanner(),
-                            _buildQuickStats(),
-                            const SizedBox(height: 32),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 24),
-                              child: _buildQuickActions(),
-                            ),
-                            const SizedBox(height: 32),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 24),
-                              child: _buildRecentOrders(),
-                            ),
-                            const SizedBox(height: 32),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 24),
-                              child: HarvestInsightCard(
-                                tag: 'Conseil récolte',
-                                title: 'Optimisez vos ventes\nde tomates cerises.',
-                                description: 'La demande est en hausse de 15% à Agadir cette semaine.',
-                              ),
-                            ),
-                            const SizedBox(height: 120),
-                          ],
+                ? _buildError()
+                : SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeroBanner(),
+                        _buildQuickStats(),
+                        const SizedBox(height: 32),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: _buildQuickActions(),
                         ),
-                      ),
+                        const SizedBox(height: 32),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: _buildRecentOrders(),
+                        ),
+                        const SizedBox(height: 32),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: HarvestInsightCard(
+                            tag: 'Conseil récolte',
+                            title: 'Optimisez vos ventes\nde tomates cerises.',
+                            description:
+                                'La demande est en hausse de 15% à Agadir cette semaine.',
+                          ),
+                        ),
+                        const SizedBox(height: 120),
+                      ],
+                    ),
+                  ),
           ),
         ],
       ),
@@ -94,23 +99,12 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
         activeTab: _activeTab,
         onTabSelected: (tab) {
           setState(() => _activeTab = tab);
-          switch (tab) {
-            case NavTab.marche:
-              break;
-            case NavTab.panier:
-              Navigator.pushNamed(context, AppRouter.cart);
-              break;
-            case NavTab.tableau:
-              break;
-            case NavTab.profil:
-              Navigator.pushNamed(context, AppRouter.voirProfile);
-              break;
-          }
+          navigateFellahTab(context, tab);
         },
       ),
     );
   }
- 
+
   Widget _buildHeroBanner() {
     return Container(
       width: double.infinity,
@@ -145,7 +139,7 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
       ),
     );
   }
- 
+
   Widget _buildQuickStats() {
     return Transform.translate(
       offset: const Offset(0, -28),
@@ -155,12 +149,20 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 24),
           children: [
-            StatCard(value: '${_stats?.todayOrders ?? 0}', label: "Commandes\naujourd'hui"),
-            const SizedBox(width: 12),
-            StatCard(value: '${_stats?.activeProducts ?? 0}', label: 'Produits\nactifs'),
+            StatCard(
+              value: '${_stats?.todayOrders ?? 0}',
+              label: "Commandes\naujourd'hui",
+            ),
             const SizedBox(width: 12),
             StatCard(
-              value: _stats != null ? _stats!.averageRating.toStringAsFixed(1) : '0.0',
+              value: '${_stats?.activeProducts ?? 0}',
+              label: 'Produits\nactifs',
+            ),
+            const SizedBox(width: 12),
+            StatCard(
+              value: _stats != null
+                  ? _stats!.averageRating.toStringAsFixed(1)
+                  : '0.0',
               label: 'Note\nmoyenne',
               valueTrailing: const Icon(
                 Icons.star_rounded,
@@ -173,7 +175,7 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
       ),
     );
   }
- 
+
   Widget _buildQuickActions() {
     return Row(
       children: [
@@ -205,7 +207,11 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
                         color: Colors.white.withOpacity(0.2),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.add, color: Colors.white, size: 22),
+                      child: const Icon(
+                        Icons.add,
+                        color: Colors.white,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const Text(
@@ -282,21 +288,25 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
             const Icon(Icons.error_outline, color: AppColors.error, size: 52),
             const SizedBox(height: 12),
             Text(
-              _error ?? 'Impossible de récupérer les données. Vérifiez la connexion.',
+              _error ??
+                  'Impossible de récupérer les données. Vérifiez la connexion.',
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
             TextButton(
               onPressed: _loadDashboardData,
-              child: const Text('Réessayer', style: TextStyle(color: AppColors.primary)),
+              child: const Text(
+                'Réessayer',
+                style: TextStyle(color: AppColors.primary),
+              ),
             ),
           ],
         ),
       ),
     );
   }
- 
+
   Widget _buildRecentOrders() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,4 +372,3 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
     );
   }
 }
- 

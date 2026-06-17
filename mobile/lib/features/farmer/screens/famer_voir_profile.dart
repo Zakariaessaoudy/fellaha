@@ -7,7 +7,8 @@ class FarmerVoirProfileScreen extends StatefulWidget {
   const FarmerVoirProfileScreen({super.key});
 
   @override
-  State<FarmerVoirProfileScreen> createState() => _FarmerVoirProfileScreenState();
+  State<FarmerVoirProfileScreen> createState() =>
+      _FarmerVoirProfileScreenState();
 }
 
 class _FarmerVoirProfileScreenState extends State<FarmerVoirProfileScreen> {
@@ -16,19 +17,33 @@ class _FarmerVoirProfileScreenState extends State<FarmerVoirProfileScreen> {
 
   final Map<String, List<_BarData>> _chartData = {
     'Semaine': [
-      _BarData('Lun', 3), _BarData('Mar', 7), _BarData('Mer', 5),
-      _BarData('Jeu', 9), _BarData('Ven', 6), _BarData('Sam', 12),
+      _BarData('Lun', 3),
+      _BarData('Mar', 7),
+      _BarData('Mer', 5),
+      _BarData('Jeu', 9),
+      _BarData('Ven', 6),
+      _BarData('Sam', 12),
       _BarData('Dim', 4),
     ],
     'Mois': [
-      _BarData('S1', 18), _BarData('S2', 24),
-      _BarData('S3', 31), _BarData('S4', 27),
+      _BarData('S1', 18),
+      _BarData('S2', 24),
+      _BarData('S3', 31),
+      _BarData('S4', 27),
     ],
     'Année': [
-      _BarData('Jan', 40), _BarData('Fév', 35), _BarData('Mar', 55),
-      _BarData('Avr', 48), _BarData('Mai', 62), _BarData('Jun', 58),
-      _BarData('Jul', 70), _BarData('Aoû', 65), _BarData('Sep', 80),
-      _BarData('Oct', 72), _BarData('Nov', 68), _BarData('Déc', 90),
+      _BarData('Jan', 40),
+      _BarData('Fév', 35),
+      _BarData('Mar', 55),
+      _BarData('Avr', 48),
+      _BarData('Mai', 62),
+      _BarData('Jun', 58),
+      _BarData('Jul', 70),
+      _BarData('Aoû', 65),
+      _BarData('Sep', 80),
+      _BarData('Oct', 72),
+      _BarData('Nov', 68),
+      _BarData('Déc', 90),
     ],
   };
 
@@ -62,9 +77,7 @@ class _FarmerVoirProfileScreenState extends State<FarmerVoirProfileScreen> {
       ),
       bottomNavigationBar: FellahBottomNavBar(
         activeTab: NavTab.profil,
-        onTabSelected: (tab) {
-          if (tab == NavTab.tableau) Navigator.pop(context);
-        },
+        onTabSelected: (tab) => navigateFellahTab(context, tab),
       ),
     );
   }
@@ -94,8 +107,11 @@ class _FarmerVoirProfileScreenState extends State<FarmerVoirProfileScreen> {
                     color: Colors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      size: 16, color: Colors.white),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new,
+                    size: 16,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -167,8 +183,11 @@ class _FarmerVoirProfileScreenState extends State<FarmerVoirProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: const [
-              Icon(Icons.location_on_outlined,
-                  color: Color(0xCCFFFFFF), size: 14),
+              Icon(
+                Icons.location_on_outlined,
+                color: Color(0xCCFFFFFF),
+                size: 14,
+              ),
               SizedBox(width: 4),
               Text(
                 'Souss-Massa, Agadir',
@@ -211,8 +230,11 @@ class _FarmerVoirProfileScreenState extends State<FarmerVoirProfileScreen> {
               children: [
                 Row(
                   children: const [
-                    Icon(Icons.star_rounded,
-                        color: AppColors.tertiaryFixedDim, size: 20),
+                    Icon(
+                      Icons.star_rounded,
+                      color: AppColors.tertiaryFixedDim,
+                      size: 20,
+                    ),
                     SizedBox(width: 6),
                     Text(
                       '4.8',
@@ -357,9 +379,13 @@ class _FarmerVoirProfileScreenState extends State<FarmerVoirProfileScreen> {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
-                          color: isActive ? AppColors.primary : Colors.transparent,
+                          color: isActive
+                              ? AppColors.primary
+                              : Colors.transparent,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
@@ -396,13 +422,15 @@ class _FarmerVoirProfileScreenState extends State<FarmerVoirProfileScreen> {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         if (isMax)
-                          Text('${d.value}',
-                              style: const TextStyle(
-                                fontFamily: 'PlusJakartaSans',
-                                fontWeight: FontWeight.w700,
-                                fontSize: 10,
-                                color: AppColors.primary,
-                              )),
+                          Text(
+                            '${d.value}',
+                            style: const TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 10,
+                              color: AppColors.primary,
+                            ),
+                          ),
                         if (!isMax) const SizedBox(height: 14),
                         const SizedBox(height: 2),
                         AnimatedContainer(
@@ -414,16 +442,19 @@ class _FarmerVoirProfileScreenState extends State<FarmerVoirProfileScreen> {
                                 ? AppColors.primary
                                 : AppColors.primaryContainer.withOpacity(0.4),
                             borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(6)),
+                              top: Radius.circular(6),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(d.label,
-                            style: const TextStyle(
-                              fontFamily: 'WorkSans',
-                              fontSize: 9,
-                              color: AppColors.onSurfaceVariant,
-                            )),
+                        Text(
+                          d.label,
+                          style: const TextStyle(
+                            fontFamily: 'WorkSans',
+                            fontSize: 9,
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
                       ],
                     ),
                   ),

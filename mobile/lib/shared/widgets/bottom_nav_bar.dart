@@ -3,8 +3,23 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme2.dart';
 import '../../core/providers/sample_provider.dart';
+import '../../core/router/app_router.dart';
 
 enum NavTab { marche, panier, tableau, profil }
+
+void navigateFellahTab(BuildContext context, NavTab tab) {
+  final route = switch (tab) {
+    NavTab.marche => AppRouter.myProducts,
+    NavTab.panier => AppRouter.cart,
+    NavTab.tableau => AppRouter.farmerDashboard,
+    NavTab.profil => AppRouter.farmerProfile,
+  };
+
+  final current = ModalRoute.of(context)?.settings.name;
+  if (current == route) return;
+
+  Navigator.pushNamedAndRemoveUntil(context, route, (route) => false);
+}
 
 class FellahBottomNavBar extends StatelessWidget {
   final NavTab activeTab;
@@ -18,6 +33,8 @@ class FellahBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cartCount = _safeCartCount(context);
+
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface.withOpacity(0.92),
@@ -52,7 +69,7 @@ class FellahBottomNavBar extends StatelessWidget {
                 label: 'Panier',
                 isActive: activeTab == NavTab.panier,
                 onTap: () => onTabSelected(NavTab.panier),
-                badgeCount: context.watch<SampleProvider>().cartCount,
+                badgeCount: cartCount,
               ),
               _NavItem(
                 icon: Icons.dashboard_outlined,
@@ -73,6 +90,14 @@ class FellahBottomNavBar extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  int _safeCartCount(BuildContext context) {
+    try {
+      return context.watch<SampleProvider>().cartCount;
+    } on ProviderNotFoundException {
+      return 0;
+    }
   }
 }
 
@@ -114,7 +139,11 @@ class _NavItem extends StatelessWidget {
                 child: Center(
                   child: Text(
                     badgeCount > 99 ? '99+' : badgeCount.toString(),
-                    style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),

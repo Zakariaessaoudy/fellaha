@@ -97,10 +97,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
         unite: _backendUnit(_unit),
         quantiteDisponible: int.parse(_quantityCtrl.text),
         categorieId: categoryId,
+        images: _images,
       );
       if (mounted) {
         _showSnack('Produit publié avec succès ✓');
-        Navigator.pop(context);
+        Navigator.pop(context, true);
       }
     } catch (e) {
       _showSnack(e.toString());
@@ -269,7 +270,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       ),
       bottomNavigationBar: FellahBottomNavBar(
         activeTab: NavTab.tableau,
-        onTabSelected: (_) {},
+        onTabSelected: (tab) => navigateFellahTab(context, tab),
       ),
     );
   }
