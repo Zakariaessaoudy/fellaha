@@ -1,10 +1,10 @@
-import { Eye } from 'lucide-react'
+import { CheckCircle2, Eye, Truck, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { DataTable } from '../components/ui/DataTable'
 import { Modal } from '../components/ui/Modal'
 import { Pagination } from '../components/ui/Pagination'
 import { StatusBadge } from '../components/ui/StatusBadge'
-import { useOrderDetail, useOrders } from '../hooks/useOrders'
+import { useOrderDetail, useOrders, useUpdateOrderStatus } from '../hooks/useOrders'
 import { formatCurrency, formatDateTime } from '../utils/formatters'
 import type { OrderStatus } from '../types'
 
@@ -17,13 +17,17 @@ export const OrdersPage = () => {
 
   const { data, isLoading } = useOrders({ page, size: 10, status, dateFrom, dateTo })
   const { data: orderDetail } = useOrderDetail(selectedOrderId)
+  const updateStatus = useUpdateOrderStatus()
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <select
           value={status}
-          onChange={(event) => setStatus(event.target.value as OrderStatus | '')}
+          onChange={(event) => {
+            setPage(1)
+            setStatus(event.target.value as OrderStatus | '')
+          }}
           className="h-11 rounded-xl border border-border bg-white px-4 text-sm text-ink outline-none"
         >
           <option value="">Tous les statuts</option>
@@ -35,13 +39,19 @@ export const OrdersPage = () => {
         <input
           type="date"
           value={dateFrom}
-          onChange={(event) => setDateFrom(event.target.value)}
+          onChange={(event) => {
+            setPage(1)
+            setDateFrom(event.target.value)
+          }}
           className="h-11 rounded-xl border border-border bg-white px-4 text-sm text-ink outline-none"
         />
         <input
           type="date"
           value={dateTo}
-          onChange={(event) => setDateTo(event.target.value)}
+          onChange={(event) => {
+            setPage(1)
+            setDateTo(event.target.value)
+          }}
           className="h-11 rounded-xl border border-border bg-white px-4 text-sm text-ink outline-none"
         />
       </div>
@@ -83,14 +93,60 @@ export const OrdersPage = () => {
           {
             key: 'id',
             label: 'Actions',
-            render: (value) => (
-              <button
-                type="button"
-                className="rounded-lg p-2 hover:bg-surface-muted"
-                onClick={() => setSelectedOrderId(String(value))}
-              >
-                <Eye className="h-4 w-4 text-primary" />
-              </button>
+            render: (value, row) => (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  title="Voir"
+                  className="rounded-lg p-2 hover:bg-surface-muted"
+                  onClick={() => setSelectedOrderId(String(value))}
+                >
+                  <Eye className="h-4 w-4 text-primary" />
+                </button>
+                <button
+                  type="button"
+                  title="Confirmer"
+                  disabled={row.status !== 'PENDING'}
+                  className="rounded-lg p-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-30"
+                  onClick={() =>
+                    updateStatus.mutate({
+                      id: String(value),
+                      status: 'CONFIRMED',
+                    })
+                  }
+                >
+                  <CheckCircle2 className="h-4 w-4 text-blue-600" />
+                </button>
+                <button
+                  type="button"
+                  title="Livrer"
+                  disabled={row.status !== 'CONFIRMED'}
+                  className="rounded-lg p-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-30"
+                  onClick={() =>
+                    updateStatus.mutate({
+                      id: String(value),
+                      status: 'DELIVERED',
+                    })
+                  }
+                >
+                  <Truck className="h-4 w-4 text-gray-700" />
+                </button>
+                <button
+                  type="button"
+                  title="Annuler"
+                  disabled={row.status === 'DELIVERED' || row.status === 'CANCELLED'}
+                  className="rounded-lg p-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-30"
+                  onClick={() =>
+                    updateStatus.mutate({
+                      id: String(value),
+                      status: 'CANCELLED',
+                      reason: 'Annulation admin',
+                    })
+                  }
+                >
+                  <XCircle className="h-4 w-4 text-red-500" />
+                </button>
+              </div>
             ),
           },
         ]}

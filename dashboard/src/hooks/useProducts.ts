@@ -22,6 +22,8 @@ export const useCreateProduct = () =>
     onSuccess: () => {
       toast.success('Produit cree avec succes')
       queryClient.invalidateQueries({ queryKey: ['products'] })
+      queryClient.invalidateQueries({ queryKey: ['categories'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: () => {
       toast.error('Creation du produit impossible')
@@ -35,6 +37,8 @@ export const useUpdateProduct = () =>
     onSuccess: () => {
       toast.success('Produit mis a jour avec succes')
       queryClient.invalidateQueries({ queryKey: ['products'] })
+      queryClient.invalidateQueries({ queryKey: ['categories'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: () => {
       toast.error('Mise a jour du produit impossible')
@@ -48,6 +52,8 @@ export const useUpdateProductStatus = () =>
     onSuccess: () => {
       toast.success('Statut du produit mis a jour')
       queryClient.invalidateQueries({ queryKey: ['products'] })
+      queryClient.invalidateQueries({ queryKey: ['categories'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: () => {
       toast.error('Impossible de changer le statut du produit')
@@ -60,6 +66,8 @@ export const useDeleteProduct = () =>
     onSuccess: () => {
       toast.success('Produit supprime avec succes')
       queryClient.invalidateQueries({ queryKey: ['products'] })
+      queryClient.invalidateQueries({ queryKey: ['categories'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: () => {
       toast.error('Suppression du produit impossible')

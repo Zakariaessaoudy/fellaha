@@ -52,7 +52,8 @@ public class SecurityConfig {
                     "/api/auth/refresh",
                     "/api/auth/refresh-token",
                     "/api/health",
-                    "/api/debug/seed"
+                    "/api/debug/seed",
+                    "/error"
                 ).permitAll()
                 .requestMatchers("/v3/api-docs/**").permitAll()
                 // .requestMatchers(

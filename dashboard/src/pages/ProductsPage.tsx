@@ -71,12 +71,19 @@ export const ProductsPage = () => {
     <div className="space-y-5">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-3">
-          <SearchInput placeholder="Rechercher un produit..." onDebouncedChange={setSearch} />
+          <SearchInput
+            placeholder="Rechercher un produit..."
+            onDebouncedChange={(value) => {
+              setPage(1)
+              setSearch(value)
+            }}
+          />
           <select
             value={category}
-            onChange={(event) =>
+            onChange={(event) => {
+              setPage(1)
               setCategory(event.target.value ? Number(event.target.value) : '')
-            }
+            }}
             className="h-11 rounded-xl border border-border bg-white px-4 text-sm text-ink outline-none"
           >
             <option value="">Toutes les categories</option>
@@ -88,7 +95,10 @@ export const ProductsPage = () => {
           </select>
           <select
             value={status}
-            onChange={(event) => setStatus(event.target.value as ProductStatus | '')}
+            onChange={(event) => {
+              setPage(1)
+              setStatus(event.target.value as ProductStatus | '')
+            }}
             className="h-11 rounded-xl border border-border bg-white px-4 text-sm text-ink outline-none"
           >
             <option value="">Tous les statuts</option>
@@ -133,6 +143,7 @@ export const ProductsPage = () => {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  title="Modifier"
                   className="rounded-lg p-2 hover:bg-surface-muted"
                   onClick={() => openEditModal(row)}
                 >
@@ -140,6 +151,7 @@ export const ProductsPage = () => {
                 </button>
                 <button
                   type="button"
+                  title={row.status === 'ACTIVE' ? 'Desactiver' : 'Activer'}
                   className="rounded-lg p-2 hover:bg-surface-muted"
                   onClick={() =>
                     updateStatus.mutate({
@@ -152,6 +164,7 @@ export const ProductsPage = () => {
                 </button>
                 <button
                   type="button"
+                  title="Supprimer"
                   className="rounded-lg p-2 hover:bg-surface-muted"
                   onClick={() => {
                     if (window.confirm(`Supprimer ${row.name} ?`)) {

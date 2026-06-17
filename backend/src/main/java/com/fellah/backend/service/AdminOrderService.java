@@ -17,8 +17,6 @@ import com.fellah.backend.model.enums.StatutCommande;
 import com.fellah.backend.model.enums.StatutProduit;
 import com.fellah.backend.repository.CommandeRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,25 +39,31 @@ public class AdminOrderService {
     private final CommandeRepository commandeRepository;
 
     public AdminOrderListResponse listOrders(int page, int size, String status, LocalDate dateFrom, LocalDate dateTo) {
-        PageRequest pageable = PageRequest.of(
-                Math.max(page - 1, 0),
-                Math.min(Math.max(size, 1), 100),
-                Sort.by(Sort.Direction.DESC, "dateCreation")
-        );
+        int safePage = Math.max(page - 1, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        StatutCommande parsedStatus = parseStatusNullable(status);
+        LocalDateTime from = dateFrom == null ? null : dateFrom.atStartOfDay();
+        LocalDateTime to = dateTo == null ? null : LocalDateTime.of(dateTo, LocalTime.MAX);
 
-        Page<Commande> result = commandeRepository.findByAdminFilters(
-                parseStatusNullable(status),
-                dateFrom == null ? null : dateFrom.atStartOfDay(),
-                dateTo == null ? null : LocalDateTime.of(dateTo, LocalTime.MAX),
-                pageable
-        );
+        List<Commande> filtered = commandeRepository
+                .findAll(Sort.by(Sort.Direction.DESC, "dateCreation"))
+                .stream()
+                .filter(order -> parsedStatus == null || order.getStatut() == parsedStatus)
+                .filter(order -> from == null || !order.getDateCreation().isBefore(from))
+                .filter(order -> to == null || !order.getDateCreation().isAfter(to))
+                .toList();
 
-        List<OrderItem> items = result.getContent().stream()
+        List<OrderItem> items = filtered.stream()
+                .skip((long) safePage * safeSize)
+                .limit(safeSize)
                 .map(this::toListItem)
                 .toList();
 
-        return new AdminOrderListResponse(page, pageable.getPageSize(), result.getTotalElements(),
-                result.getTotalPages(), items);
+        int totalPages = filtered.isEmpty()
+                ? 1
+                : (int) Math.ceil((double) filtered.size() / safeSize);
+
+        return new AdminOrderListResponse(page, safeSize, filtered.size(), totalPages, items);
     }
 
     public AdminOrderDetailResponse getOrder(String id) {

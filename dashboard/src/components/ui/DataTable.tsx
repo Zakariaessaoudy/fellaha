@@ -25,9 +25,9 @@ export const DataTable = <T extends object>({
       <table className="min-w-full divide-y divide-border">
         <thead className="bg-surface-muted">
           <tr>
-            {columns.map((column) => (
+            {columns.map((column, columnIndex) => (
               <th
-                key={String(column.key)}
+                key={`${String(column.key)}-${columnIndex}`}
                 className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted"
               >
                 {column.label}
@@ -39,8 +39,8 @@ export const DataTable = <T extends object>({
           {loading
             ? Array.from({ length: 5 }, (_, rowIndex) => (
                 <tr key={`skeleton-${rowIndex}`} className="bg-white">
-                  {columns.map((column) => (
-                    <td key={`${String(column.key)}-${rowIndex}`} className="px-5 py-4">
+                  {columns.map((column, columnIndex) => (
+                    <td key={`${String(column.key)}-${columnIndex}-${rowIndex}`} className="px-5 py-4">
                       <LoadingSkeleton className="h-5 w-full" />
                     </td>
                   ))}
@@ -57,8 +57,8 @@ export const DataTable = <T extends object>({
           {!loading
             ? data.map((row, rowIndex) => (
                 <tr key={rowIndex} className="border-b border-border transition hover:bg-surface-muted/50">
-                  {columns.map((column) => (
-                    <td key={String(column.key)} className="px-5 py-4 text-sm text-ink">
+                  {columns.map((column, columnIndex) => (
+                    <td key={`${String(column.key)}-${columnIndex}`} className="px-5 py-4 text-sm text-ink">
                       {column.render ? column.render(row[column.key], row) : String(row[column.key] ?? '')}
                     </td>
                   ))}

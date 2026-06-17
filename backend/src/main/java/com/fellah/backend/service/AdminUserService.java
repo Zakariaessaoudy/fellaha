@@ -11,8 +11,6 @@ import com.fellah.backend.repository.CommandeRepository;
 import com.fellah.backend.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -51,21 +50,30 @@ public class AdminUserService {
         Boolean actif  = parseStatus(status);
         String  q      = (search == null || search.isBlank()) ? null : search.trim();
 
-        PageRequest pageable = PageRequest.of(safePage, safeSize,
-                Sort.by(Sort.Direction.DESC, "dateCreation"));
-
-        Page<Utilisateur> resultPage = utilisateurRepository.findByAdminFilters(q, actif, pageable);
-
-        List<UserItem> items = resultPage.getContent()
+        List<Utilisateur> filtered = utilisateurRepository
+                .findAll(Sort.by(Sort.Direction.DESC, "dateCreation"))
                 .stream()
+                .filter(user -> actif == null || user.isActif() == actif)
+                .filter(user -> q == null || matchesUserSearch(user, q))
+                .sorted(Comparator.comparing(Utilisateur::getDateCreation,
+                        Comparator.nullsLast(Comparator.naturalOrder())).reversed())
+                .toList();
+
+        List<UserItem> items = filtered.stream()
+                .skip((long) safePage * safeSize)
+                .limit(safeSize)
                 .map(this::toUserItem)
                 .collect(Collectors.toList());
+
+        int totalPages = filtered.isEmpty()
+                ? 1
+                : (int) Math.ceil((double) filtered.size() / safeSize);
 
         return new AdminUserListResponse(
                 page,
                 safeSize,
-                resultPage.getTotalElements(),
-                resultPage.getTotalPages(),
+                filtered.size(),
+                totalPages,
                 items
         );
     }
@@ -190,6 +198,17 @@ public class AdminUserService {
                 mapStatut(u.isActif()),
                 u.getDateCreation()
         );
+    }
+
+    private boolean matchesUserSearch(Utilisateur user, String query) {
+        String normalized = query.toLowerCase();
+        return containsIgnoreCase(user.getNom(), normalized)
+                || containsIgnoreCase(user.getEmail(), normalized)
+                || containsIgnoreCase(user.getTelephone(), normalized);
+    }
+
+    private boolean containsIgnoreCase(String value, String normalizedQuery) {
+        return value != null && value.toLowerCase().contains(normalizedQuery);
     }
 
     /**

@@ -23,7 +23,13 @@ export const UsersPage = () => {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
-        <SearchInput placeholder="Rechercher un utilisateur..." onDebouncedChange={setSearch} />
+        <SearchInput
+          placeholder="Rechercher un utilisateur..."
+          onDebouncedChange={(value) => {
+            setPage(1)
+            setSearch(value)
+          }}
+        />
         <select
           value={status}
           onChange={(event) => {
@@ -63,6 +69,7 @@ export const UsersPage = () => {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  title="Voir"
                   className="rounded-lg p-2 hover:bg-surface-muted"
                   onClick={() => setSelectedUserId(row.id)}
                 >
@@ -70,6 +77,7 @@ export const UsersPage = () => {
                 </button>
                 <button
                   type="button"
+                  title={row.status === 'ACTIVE' ? 'Suspendre' : 'Activer'}
                   className="rounded-lg p-2 hover:bg-surface-muted"
                   onClick={() =>
                     updateStatus.mutate({
@@ -83,6 +91,7 @@ export const UsersPage = () => {
                 </button>
                 <button
                   type="button"
+                  title="Supprimer"
                   className="rounded-lg p-2 hover:bg-surface-muted"
                   onClick={() => {
                     if (window.confirm(`Supprimer ${row.fullName} ?`)) {

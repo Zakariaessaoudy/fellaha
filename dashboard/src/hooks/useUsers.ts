@@ -25,6 +25,7 @@ export const useUpdateUserStatus = () =>
     onSuccess: () => {
       toast.success('Statut utilisateur mis a jour')
       queryClient.invalidateQueries({ queryKey: ['users'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: () => {
       toast.error('Impossible de mettre a jour le statut utilisateur')
@@ -37,6 +38,7 @@ export const useDeleteUser = () =>
     onSuccess: () => {
       toast.success('Utilisateur supprime avec succes')
       queryClient.invalidateQueries({ queryKey: ['users'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: () => {
       toast.error("La suppression de l'utilisateur a echoue")

@@ -20,8 +20,6 @@ import com.fellah.backend.repository.PhotoProduitRepository;
 import com.fellah.backend.repository.ProduitRepository;
 import com.fellah.backend.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,25 +45,31 @@ public class AdminProductService {
     private final CloudinaryService cloudinaryService;
 
     public AdminProductListResponse listProducts(int page, int size, String search, Long categoryId, String status) {
-        PageRequest pageable = PageRequest.of(
-                Math.max(page - 1, 0),
-                Math.min(Math.max(size, 1), 100),
-                Sort.by(Sort.Direction.DESC, "dateCreation")
-        );
+        int safePage = Math.max(page - 1, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        String q = blankToNull(search);
+        StatutProduit parsedStatus = parseStatus(status);
 
-        Page<Produit> result = produitRepository.findByAdminFilters(
-                blankToNull(search),
-                categoryId,
-                parseStatus(status),
-                pageable
-        );
+        List<Produit> filtered = produitRepository
+                .findAll(Sort.by(Sort.Direction.DESC, "dateCreation"))
+                .stream()
+                .filter(product -> categoryId == null
+                        || (product.getCategorie() != null && categoryId.equals(product.getCategorie().getId())))
+                .filter(product -> parsedStatus == null || product.getStatut() == parsedStatus)
+                .filter(product -> q == null || matchesProductSearch(product, q))
+                .toList();
 
-        List<ProductItem> items = result.getContent().stream()
+        List<ProductItem> items = filtered.stream()
+                .skip((long) safePage * safeSize)
+                .limit(safeSize)
                 .map(this::toItem)
                 .toList();
 
-        return new AdminProductListResponse(page, pageable.getPageSize(), result.getTotalElements(),
-                result.getTotalPages(), items);
+        int totalPages = filtered.isEmpty()
+                ? 1
+                : (int) Math.ceil((double) filtered.size() / safeSize);
+
+        return new AdminProductListResponse(page, safeSize, filtered.size(), totalPages, items);
     }
 
     @Transactional
@@ -164,8 +168,8 @@ public class AdminProductService {
         return new ProductItem(
                 product.getId(),
                 product.getNom(),
-                product.getCategorie().getNom(),
-                product.getFellah().getNom(),
+                product.getCategorie() == null ? "Sans categorie" : product.getCategorie().getNom(),
+                product.getFellah() == null ? "Sans fellah" : product.getFellah().getNom(),
                 product.getPrix(),
                 "MAD",
                 product.getQuantiteDisponible(),
@@ -215,6 +219,18 @@ public class AdminProductService {
 
     private String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private boolean matchesProductSearch(Produit product, String query) {
+        String normalized = query.toLowerCase();
+        return containsIgnoreCase(product.getNom(), normalized)
+                || containsIgnoreCase(product.getDescription(), normalized)
+                || (product.getFellah() != null
+                && containsIgnoreCase(product.getFellah().getNom(), normalized));
+    }
+
+    private boolean containsIgnoreCase(String value, String normalizedQuery) {
+        return value != null && value.toLowerCase().contains(normalizedQuery);
     }
 
     private LocalDateTime valueOrNow(LocalDateTime value) {
